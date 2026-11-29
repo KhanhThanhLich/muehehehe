@@ -10,11 +10,9 @@
     :root {
       --bg-sidebar: #111819;
       --bg-main: #131122;
-      --bg-card: #1b1a2e;
       --bg-row: #18192b;
       --border-subtle: rgba(255, 255, 255, 0.08);
       --border-dashed: rgba(168, 85, 247, 0.35);
-      --green-primary: #22c55e;
       --green-bright: #34d399;
       --green-neon: #2ce583;
       --text-main: #f8fafc;
@@ -24,11 +22,17 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Be Vietnam Pro', sans-serif; }
     html, body { width: 100%; max-width: 100vw; overflow-x: hidden; }
     body { background-color: var(--bg-main); color: var(--text-main); display: flex; min-height: 100vh; }
-    body:not(.role-mod):not(.role-super) .mod-only { display: none !important; }
-    body:not(.role-super) .super-only { display: none !important; }
 
-    /* ================= SIDEBAR ================= */
-    .sidebar { width: 240px; background-color: var(--bg-sidebar); border-right: 1px solid var(--border-subtle); padding: 24px 16px; display: flex; flex-direction: column; flex-shrink: 0; }
+    .petal-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+    .petal { position: absolute; top: -30px; font-size: 16px; opacity: 0.78; user-select: none; filter: drop-shadow(0 2px 6px rgba(244, 114, 182, 0.35)); animation: petalFall linear infinite; }
+    @keyframes petalFall {
+      0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.85; }
+      88% { opacity: 0.75; }
+      100% { transform: translate3d(var(--drift, 40px), 110vh, 0) rotate(360deg); opacity: 0; }
+    }
+
+    .sidebar { width: 240px; background-color: var(--bg-sidebar); border-right: 1px solid var(--border-subtle); padding: 24px 16px; display: flex; flex-direction: column; flex-shrink: 0; position: relative; z-index: 10; }
     .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 32px; font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: #fff; }
     .brand i { color: #f472b6; font-size: 22px; }
     .nav-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
@@ -38,22 +42,13 @@
     .nav-item.active::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 4px; height: 24px; background-color: var(--green-bright); border-radius: 0 4px 4px 0; box-shadow: 0 0 10px var(--green-bright); }
     .nav-item i { width: 18px; text-align: center; font-size: 15px; }
 
-    /* ================= MAIN CONTENT ================= */
-    .main-wrapper { flex: 1; min-width: 0; padding: 24px 32px; background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.14), transparent 55%), var(--bg-main); overflow-y: auto; }
+    .main-wrapper { flex: 1; min-width: 0; padding: 24px 32px; background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.14), transparent 55%), var(--bg-main); overflow-y: auto; position: relative; z-index: 10; }
     .top-header { background-color: rgba(27, 26, 46, 0.85); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
     .welcome-text { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .welcome-text span { color: var(--green-bright); }
-    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .header-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-left: auto; }
 
-    .btn-admin { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18); color: #e2e8f0; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s; }
-    .btn-admin.unlocked { background: rgba(34, 197, 94, 0.15); border-color: var(--green-bright); color: #fff; box-shadow: 0 0 14px rgba(52, 211, 153, 0.25); }
-    .btn-admin.unlocked i { color: var(--green-bright); }
-    .btn-admin:hover { background: rgba(34, 197, 94, 0.22); }
-
-    .btn-migrate { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(251, 191, 36, 0.5); color: #fde68a; padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer; }
-    .btn-migrate:hover { background: rgba(245, 158, 11, 0.25); }
-
-    .badge-cloud { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-subtle); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; color: #cbd5e1; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .badge-sheet { background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #a7f3d0; display: flex; align-items: center; gap: 8px; cursor: pointer; }
     .dot-online { width: 8px; height: 8px; background-color: var(--green-bright); border-radius: 50%; box-shadow: 0 0 8px var(--green-bright); }
     .dot-syncing { background-color: #facc15; box-shadow: 0 0 8px #facc15; }
     .dot-error { background-color: #ef4444; box-shadow: 0 0 8px #ef4444; }
@@ -64,25 +59,16 @@
     .section-title { font-size: 18px; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; color: #fff; }
     .section-title i { color: var(--green-bright); }
 
-    /* ================= BẢNG TIN ================= */
     .news-header { margin-bottom: 24px; }
     .news-title { font-size: 28px; font-weight: 800; color: var(--green-neon); display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
     .news-subtitle { font-size: 14px; color: var(--text-muted); }
     .news-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: stretch; }
-    .news-left, .news-right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
     .news-cover-box { width: 100%; aspect-ratio: 4 / 3; background: rgba(15, 18, 32, 0.85); border: 1px solid var(--border-subtle); border-radius: 18px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
     .news-cover-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .news-cover-placeholder { color: #64748b; text-align: center; padding: 20px; font-size: 14px; }
     .news-cover-placeholder i { font-size: 40px; margin-bottom: 10px; display: block; color: rgba(52, 211, 153, 0.35); }
-    .btn-upload-cover { align-self: center; background: rgba(16, 185, 129, 0.1); border: 1.5px solid var(--green-bright); color: #e2e8f0; padding: 10px 22px; border-radius: 12px; font-size: 13.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
-    .btn-upload-cover:hover { background: rgba(16, 185, 129, 0.22); }
-    .news-textarea { width: 100%; flex: 1; min-height: 280px; background: rgba(16, 21, 36, 0.85); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px; padding: 20px; color: #f8fafc; font-size: 15px; line-height: 1.6; resize: vertical; outline: none; }
-    .news-textarea:focus { border-color: var(--green-bright); }
-    .news-textarea[readonly] { cursor: default; }
-    .btn-save-news { align-self: flex-end; background: linear-gradient(90deg, #1fd178, #2be585); color: #fff; border: none; border-radius: 12px; padding: 12px 24px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 6px 20px rgba(44, 229, 131, 0.35); }
-    .btn-save-news:disabled { opacity: 0.6; cursor: not-allowed; }
+    .news-box-text { width: 100%; min-height: 240px; background: rgba(16, 21, 36, 0.85); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px; padding: 20px; color: #f8fafc; font-size: 15px; line-height: 1.65; white-space: pre-line; }
 
-    /* ================= STATS & LIST ================= */
     .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px; }
     .stat-card { background: rgba(27, 26, 46, 0.8); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 18px 12px; text-align: center; cursor: pointer; transition: all 0.2s ease; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
     .stat-card:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.2); }
@@ -95,35 +81,69 @@
     .stat-count { font-size: 26px; font-weight: 800; color: #fff; line-height: 1.1; }
     .stat-label { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.8px; text-transform: uppercase; }
 
-    .toolbar { background: rgba(24, 25, 43, 0.8); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 24px; flex-wrap: wrap; }
+    .toolbar {
+      background: rgba(24, 25, 43, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
     .search-box { position: relative; flex: 1; max-width: 440px; min-width: 180px; }
     .search-box i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; }
     .search-box input { width: 100%; background: rgba(15, 16, 28, 0.8); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px; padding: 10px 16px 10px 40px; color: #fff; font-size: 13.5px; outline: none; }
     .search-box input:focus { border-color: var(--green-bright); }
 
-    .btn-add, .btn-add-sm { background: linear-gradient(90deg, #10b981, #34d399); color: #fff; border: none; border-radius: 999px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35); transition: filter 0.15s, transform 0.1s; white-space: nowrap; }
-    .btn-add { padding: 11px 22px; font-size: 13.5px; gap: 8px; }
-    .btn-add-sm { padding: 8px 16px; font-size: 12.5px; }
-    .btn-add:hover, .btn-add-sm:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    /* Ô "Thêm hoa mới cho hội" đặt ở khung viền đỏ bên phải thanh công cụ (ảnh 3) */
+    .add-guild-flower-box {
+      padding: 4px;
+      border-radius: 999px;
+      border: 1.5px solid #ef4444;
+      background: rgba(239, 68, 68, 0.08);
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn-add-guild-flower {
+      background: linear-gradient(90deg, #10b981, #34d399);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
+      transition: filter 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .btn-add-guild-flower:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
-    .table-header, .flower-row { display: grid; grid-template-columns: 56px minmax(0, 2fr) 115px minmax(0, 2.5fr) 170px; align-items: center; gap: 10px; }
-    body:not(.role-super) .table-header, body:not(.role-super) .flower-row { grid-template-columns: 56px minmax(0, 2fr) 115px minmax(0, 2.5fr); }
+    .table-header, .flower-row { display: grid; grid-template-columns: 56px minmax(0, 2fr) 125px minmax(0, 2.6fr); align-items: center; gap: 12px; }
     .table-header { padding: 0 20px 12px; font-size: 11.5px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.6px; text-transform: uppercase; }
-    .table-header div:last-child { text-align: right; }
-
     .flower-list { display: flex; flex-direction: column; gap: 12px; }
     .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 14px; }
-    .flower-row { background-color: var(--bg-row); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 14px 20px; transition: border-color 0.2s, background-color 0.2s; min-width: 0; }
-    body.role-mod .flower-row, body.role-super .flower-row { cursor: pointer; }
-    .flower-row:hover { border-color: rgba(52, 211, 153, 0.45); background-color: #1e2036; }
+    .flower-row {
+      background-color: var(--bg-row);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px 20px;
+      transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .flower-row:hover { border-color: rgba(52, 211, 153, 0.5); background-color: #1e2036; transform: translateY(-1px); }
 
     .col-stt { font-size: 13.5px; color: var(--text-muted); font-weight: 600; }
     .col-name, .col-owners { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .col-name { font-size: 14.5px; font-weight: 700; color: #fff; }
     .col-name span { word-break: keep-all; overflow-wrap: break-word; line-height: 1.35; }
-    .col-name i { color: var(--green-bright); font-size: 15px; }
-    .col-rarity { display: flex; align-items: center; justify-content: flex-start; }
-
     .flower-thumb { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(52, 211, 153, 0.45); background: rgba(255, 255, 255, 0.06); flex-shrink: 0; }
     .flower-thumb-sm { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(52, 211, 153, 0.4); background: rgba(255, 255, 255, 0.06); flex-shrink: 0; }
     .flower-thumb-cat { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; border: 1.5px solid rgba(52, 211, 153, 0.4); background: rgba(255, 255, 255, 0.05); flex-shrink: 0; }
@@ -134,31 +154,30 @@
     .rarity-Tím { background: linear-gradient(90deg, #a855f7, #d946ef); }
 
     .col-owners { flex-wrap: wrap; gap: 8px; }
-    .owner-pill { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(52, 211, 153, 0.35); color: #6ee7b7; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; max-width: 100%; }
+    .owner-pill { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(52, 211, 153, 0.35); color: #6ee7b7; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
     .owner-pill:hover { background: rgba(16, 185, 129, 0.28); }
 
-    .col-actions { display: flex; justify-content: flex-end; gap: 8px; }
-    .btn-action { padding: 7px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-    .btn-edit { background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.35); color: #60a5fa; }
-    .btn-delete { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #f87171; }
+    .role-badge {
+      display: inline-flex; align-items: center; justify-content: center; padding: 2px 11px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; color: #ffffff; letter-spacing: 0.2px; white-space: nowrap; line-height: 1.35;
+      border: 2px solid #f7d558; box-shadow: 0 0 0 1.5px #6b3e26, 0 2px 6px rgba(0, 0, 0, 0.4); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+    .role-badge.role-hoitruong { background: linear-gradient(180deg, #ff5e42 0%, #e64124 100%); }
+    .role-badge.role-pho { background: linear-gradient(180deg, #b855f7 0%, #7e22ce 100%); }
+    .role-badge.role-quanly { background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%); }
+    .role-badge.role-tinhanh { background: linear-gradient(180deg, #10b981 0%, #047857 100%); }
+    .role-badge.role-thanhvien { background: linear-gradient(180deg, #64748b 0%, #475569 100%); }
 
-    /* ================= VAI VẾ ================= */
-    .role-badge { display: inline-flex; align-items: center; justify-content: center; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #fff; letter-spacing: 0.2px; white-space: nowrap; line-height: 1.35; background: linear-gradient(180deg, #ff6347 0%, #ea472a 100%); border: 2px solid #f6d55c; box-shadow: 0 0 0 1.5px #7c4a2d, 0 2px 6px rgba(0, 0, 0, 0.35); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25); }
-    .role-badge.role-pho { background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%); border-color: #f6d55c; box-shadow: 0 0 0 1.5px #5b21b6, 0 2px 6px rgba(0, 0, 0, 0.35); }
-    .role-badge.role-quanly { background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%); border-color: #93c5fd; box-shadow: 0 0 0 1.5px #1e3a8a, 0 2px 6px rgba(0, 0, 0, 0.35); }
-    .role-badge.role-tinhanh { background: linear-gradient(180deg, #10b981 0%, #059669 100%); border-color: #fde68a; box-shadow: 0 0 0 1.5px #065f46, 0 2px 6px rgba(0, 0, 0, 0.35); }
-    .role-badge.role-thanhvien { background: rgba(148, 163, 184, 0.16); border: 1px solid rgba(148, 163, 184, 0.35); color: #cbd5e1; font-weight: 600; box-shadow: none; text-shadow: none; }
-
-    /* ================= THÀNH VIÊN & LOẠI HOA ================= */
-    .members-header-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-    .members-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .members-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 16px; }
     .member-card { background: var(--bg-row); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 18px; cursor: pointer; transition: all 0.2s ease; display: flex; flex-direction: column; gap: 14px; position: relative; min-width: 0; }
     .member-card:hover { transform: translateY(-3px); border-color: var(--green-bright); background: #1e2036; }
-    .member-card-actions { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; }
-    .btn-edit-role, .btn-delete-member { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #cbd5e1; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
-    .btn-edit-role:hover { background: rgba(246, 213, 92, 0.2); border-color: #f6d55c; color: #f6d55c; }
-    .btn-delete-member:hover { background: rgba(239, 68, 68, 0.22); border-color: #f87171; color: #f87171; }
-    .member-card-top { display: flex; align-items: center; gap: 12px; padding-right: 62px; }
+    .btn-member-edit-corner {
+      position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 9px;
+      background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.16); color: #e2e8f0;
+      font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .btn-member-edit-corner:hover { background: rgba(52, 211, 153, 0.2); border-color: var(--green-bright); color: #fff; }
+    .member-card-top { display: flex; align-items: center; gap: 12px; padding-right: 36px; }
     .member-avatar { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(139, 92, 246, 0.25)); border: 1px solid rgba(52, 211, 153, 0.35); display: flex; align-items: center; justify-content: center; color: var(--green-bright); font-size: 18px; flex-shrink: 0; }
     .member-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .member-name { font-size: 15.5px; font-weight: 700; color: #fff; }
@@ -169,109 +188,122 @@
     .mini-red { color: #f87171; border-color: rgba(239, 68, 68, 0.3); }
     .mini-yellow { color: #facc15; border-color: rgba(250, 204, 21, 0.3); }
     .mini-purple { color: #c084fc; border-color: rgba(192, 132, 252, 0.3); }
-    .member-card-footer { font-size: 12px; color: var(--green-bright); font-weight: 600; display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid var(--border-subtle); }
 
     .categories-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
     .info-card { background: var(--bg-row); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 18px; min-width: 0; }
     .info-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle); gap: 8px; }
     .info-card-count { background: rgba(52, 211, 153, 0.15); color: var(--green-bright); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
     .cat-flower-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-    .cat-flower-item { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle); padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; cursor: pointer; transition: border-color 0.15s, background-color 0.15s, transform 0.15s; min-width: 0; }
+    .cat-flower-item { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle); padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #f1f5f9; display: flex; align-items: center; gap: 12px; min-height: 54px; cursor: pointer; transition: border-color 0.15s, background-color 0.15s, transform 0.15s; min-width: 0; }
     .cat-flower-item:hover { border-color: rgba(52, 211, 153, 0.45); background: rgba(255, 255, 255, 0.07); transform: translateX(2px); }
-    .cat-flower-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
-    .cat-flower-name { line-height: 1.35; word-break: keep-all; overflow-wrap: break-word; }
-    .btn-edit-cat-img { background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(96, 165, 250, 0.35); color: #93c5fd; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .btn-edit-cat-img:hover { background: rgba(59, 130, 246, 0.3); color: #fff; }
 
-    /* ================= POPUPS ================= */
     .modal-overlay { position: fixed; inset: 0; background: rgba(5, 7, 15, 0.78); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
     .modal-overlay.show { display: flex; }
-    #flowerModal { z-index: 120; }
 
-    .modal-flower-edit { background: #131826; border: 1.5px dashed rgba(44, 229, 131, 0.45); border-radius: 22px; width: 100%; max-width: 440px; padding: 26px 26px 24px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65); }
-    .modal-flower-view { background: #131826; border: 1.5px dashed rgba(44, 229, 131, 0.45); border-radius: 24px; width: 100%; max-width: 420px; padding: 26px 24px 30px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); text-align: center; }
-
-    .edit-modal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-    .edit-modal-title { font-size: 20px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px; }
+    /* Popup chỉnh sửa người sở hữu & thêm hoa mới cho hội (giống ảnh 2) */
+    .modal-owner-edit {
+      background: #131826;
+      border: 1.5px dashed rgba(44, 229, 131, 0.5);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 450px;
+      padding: 24px 24px 22px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72);
+    }
+    .edit-modal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .edit-modal-title { font-size: 19px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px; }
     .edit-modal-close { background: transparent; border: none; color: #94a3b8; font-size: 20px; cursor: pointer; padding: 4px 8px; }
     .edit-modal-close:hover { color: #fff; }
 
-    .edit-flower-showcase { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 20px; }
+    .edit-flower-showcase { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 18px; }
     .flower-showcase-frame { width: 112px; height: 112px; border-radius: 24px; padding: 4px; display: flex; align-items: center; justify-content: center; }
-    .flower-showcase-frame.lg { width: 148px; height: 148px; border-radius: 28px; padding: 5px; }
+    .flower-showcase-frame.lg { width: 148px; height: 148px; border-radius: 28px; padding: 5px; margin: 8px auto 0; }
     .flower-showcase-frame.frame-Đỏ { background: linear-gradient(135deg, #ff4d4d 0%, #f43f5e 50%, #fbbf24 100%); box-shadow: 0 0 26px rgba(239, 68, 68, 0.6); }
     .flower-showcase-frame.frame-Vàng { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #fef08a 100%); box-shadow: 0 0 26px rgba(245, 158, 11, 0.6); }
     .flower-showcase-frame.frame-Tím { background: linear-gradient(135deg, #c084fc 0%, #a855f7 50%, #ec4899 100%); box-shadow: 0 0 26px rgba(168, 85, 247, 0.6); }
     .flower-showcase-inner { width: 100%; height: 100%; border-radius: 20px; background: #0f1422; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(15, 20, 34, 0.85); }
     .flower-showcase-frame.lg .flower-showcase-inner { border-radius: 23px; }
     .flower-showcase-inner img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .flower-showcase-inner i { font-size: 42px; color: var(--green-bright); }
+    .flower-showcase-inner i { font-size: 40px; color: var(--green-bright); }
     .flower-showcase-name { font-size: 15px; font-weight: 800; color: #fff; text-align: center; }
-    .flower-view-title-32 { font-size: 32px; font-weight: 800; color: #fff; line-height: 1.25; margin-top: 14px; word-break: keep-all; overflow-wrap: break-word; }
+    .flower-view-title-32 { font-size: 28px; font-weight: 800; color: #fff; line-height: 1.25; margin-top: 14px; }
+
+    .warehouse-select-box { margin-bottom: 16px; }
+    .warehouse-select-label { font-size: 13px; font-weight: 700; color: #e2e8f0; margin-bottom: 8px; display: flex; align-items: center; gap: 7px; }
+    .warehouse-search-mini {
+      width: 100%; background: #101522; border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px; padding: 8px 12px; color: #fff; font-size: 13px; outline: none; margin-bottom: 8px;
+    }
+    .warehouse-search-mini:focus { border-color: var(--green-neon); }
+    .warehouse-catalog-list {
+      background: #101522; border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px; padding: 6px; max-height: 150px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .warehouse-catalog-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 9px; cursor: pointer; background: rgba(255, 255, 255, 0.02);
+    }
+    .warehouse-catalog-row:hover { background: rgba(44, 229, 131, 0.14); }
+    .warehouse-catalog-row.active { background: rgba(44, 229, 131, 0.24); border: 1px solid var(--green-neon); }
+    .warehouse-catalog-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .warehouse-catalog-title { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .owner-section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .field-label { font-size: 14px; font-weight: 700; color: #e2e8f0; display: flex; align-items: center; gap: 8px; }
-    .btn-select-all { background: var(--green-neon); color: #fff; border: none; border-radius: 10px; padding: 7px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; box-shadow: 0 0 16px rgba(44, 229, 131, 0.45); }
+    .btn-select-all {
+      background: var(--green-neon); color: #fff; border: none; border-radius: 10px;
+      padding: 7px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 0 16px rgba(44, 229, 131, 0.45);
+    }
+    .owner-checklist-box {
+      background: #101522; border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px; padding: 10px; max-height: 195px; overflow-y: auto; margin-bottom: 16px;
+    }
+    .owner-checklist-box::-webkit-scrollbar, .warehouse-catalog-list::-webkit-scrollbar { width: 6px; }
+    .owner-checklist-box::-webkit-scrollbar-thumb, .warehouse-catalog-list::-webkit-scrollbar-thumb { background: var(--green-neon); border-radius: 999px; }
 
-    .owner-checklist-box { background: #101522; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; padding: 10px; max-height: 175px; overflow-y: auto; margin-bottom: 16px; }
-    .owner-checklist-box.expanded { max-height: 310px; }
-    .owner-checklist-box::-webkit-scrollbar, .warehouse-picker-box::-webkit-scrollbar { width: 6px; }
-    .owner-checklist-box::-webkit-scrollbar-thumb, .warehouse-picker-box::-webkit-scrollbar-thumb { background: var(--green-neon); border-radius: 999px; }
-
-    .owner-check-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; cursor: pointer; user-select: none; }
+    .owner-check-item { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 10px; cursor: pointer; user-select: none; }
     .owner-check-item:hover { background: rgba(44, 229, 131, 0.12); }
-    .owner-check-item input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border-radius: 5px; background: #fff; border: 2px solid #fff; cursor: pointer; position: relative; flex-shrink: 0; }
+    .owner-check-item input[type="checkbox"] {
+      appearance: none; -webkit-appearance: none; width: 20px; height: 20px; border-radius: 5px;
+      background: #fff; border: 2px solid #fff; cursor: pointer; position: relative; flex-shrink: 0;
+    }
     .owner-check-item input[type="checkbox"]:checked { background: var(--green-neon); border-color: var(--green-neon); }
-    .owner-check-item input[type="checkbox"]:checked::after { content: '✔'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -52%); color: #0b131e; font-size: 13px; font-weight: 900; }
-    .owner-check-item span { font-size: 14.5px; font-weight: 700; color: #fff; }
+    .owner-check-item input[type="checkbox"]:checked::after {
+      content: '✔'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -52%);
+      color: #0b131e; font-size: 13px; font-weight: 900;
+    }
+    .owner-check-item span { font-size: 14px; font-weight: 700; color: #fff; }
 
-    .warehouse-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .w-filter-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-subtle); color: #cbd5e1; padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
-    .w-filter-btn:hover { border-color: rgba(255, 255, 255, 0.28); color: #fff; }
-    .w-filter-btn.active[data-wfilter="Tất cả"] { background: rgba(52, 211, 153, 0.22); border-color: var(--green-bright); color: #fff; }
-    .w-filter-btn.active[data-wfilter="Đỏ"] { background: rgba(239, 68, 68, 0.25); border-color: #f87171; color: #fca5a5; }
-    .w-filter-btn.active[data-wfilter="Vàng"] { background: rgba(245, 158, 11, 0.25); border-color: #fbbf24; color: #fde68a; }
-    .w-filter-btn.active[data-wfilter="Tím"] { background: rgba(168, 85, 247, 0.25); border-color: #c084fc; color: #e9d5ff; }
-
-    .warehouse-picker-box { background: #101522; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; padding: 8px; max-height: 165px; overflow-y: auto; margin-bottom: 16px; }
-    .warehouse-picker-box.tall { max-height: 285px; }
-    .warehouse-option { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; cursor: pointer; transition: background-color 0.15s; }
-    .warehouse-option:hover { background: rgba(44, 229, 131, 0.12); }
-    .warehouse-option.selected { background: rgba(44, 229, 131, 0.2); border: 1px solid rgba(44, 229, 131, 0.5); }
-    .warehouse-option-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-    .warehouse-option-name { font-size: 13.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .edit-form-group { margin-bottom: 14px; }
-    .edit-form-group .field-label { margin-bottom: 6px; }
-    .edit-input, .edit-select { width: 100%; background: #101522; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px; padding: 11px 14px; color: #fff; font-size: 14px; font-weight: 600; outline: none; }
-    .edit-input:focus, .edit-select:focus { border-color: var(--green-neon); }
-
-    .btn-cloud-submit { width: 100%; margin-top: 6px; background: linear-gradient(90deg, #1fd178, #2be585); color: #fff; border: none; border-radius: 14px; padding: 14px 20px; font-size: 15px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; box-shadow: 0 8px 25px rgba(44, 229, 131, 0.38); }
+    .btn-cloud-submit {
+      width: 100%; background: linear-gradient(90deg, #1fd178, #2be585); color: #fff;
+      border: none; border-radius: 14px; padding: 13px 18px; font-size: 14.5px; font-weight: 800;
+      letter-spacing: 0.6px; text-transform: uppercase; display: flex; align-items: center;
+      justify-content: center; gap: 10px; cursor: pointer; box-shadow: 0 8px 25px rgba(44, 229, 131, 0.38);
+    }
     .btn-cloud-submit:hover { filter: brightness(1.06); transform: translateY(-1px); }
 
-    .modal-wide { background: #1b1a2e; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px; width: 100%; max-width: 720px; max-height: 85vh; padding: 24px; display: flex; flex-direction: column; }
-    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle); gap: 10px; flex-wrap: wrap; }
-    .modal-header-right { display: flex; align-items: center; gap: 10px; }
+    .modal-flower-view { background: #131826; border: 1.5px dashed rgba(44, 229, 131, 0.45); border-radius: 24px; width: 100%; max-width: 420px; padding: 26px 24px 30px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7); text-align: center; }
+
+    .modal-wide { background: #1b1a2e; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px; width: 100%; max-width: 760px; max-height: 88vh; padding: 24px; display: flex; flex-direction: column; }
+    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle); gap: 12px; flex-wrap: wrap; }
     .modal-close-icon { background: rgba(255, 255, 255, 0.08); border: none; color: #cbd5e1; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 15px; }
     .modal-close-icon:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
-    .modal-filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .modal-filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .modal-filter-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-subtle); color: var(--text-muted); padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
     .modal-filter-btn.active { background: rgba(52, 211, 153, 0.18); border-color: var(--green-bright); color: #fff; }
-    .member-flowers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; overflow-y: auto; padding-right: 4px; }
-    .flower-mini-card { background: #141326; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; position: relative; }
-    .btn-remove-member-flower { position: absolute; top: 10px; right: 10px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #f87171; width: 26px; height: 26px; border-radius: 7px; cursor: pointer; font-size: 11.5px; display: inline-flex; align-items: center; justify-content: center; }
-    .btn-remove-member-flower:hover { background: rgba(239, 68, 68, 0.32); color: #fff; }
-    .flower-mini-card-name { font-size: 14px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px; line-height: 1.35; padding-right: 26px; }
-    .flower-mini-card-name i { color: var(--green-bright); }
+    .member-flowers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; overflow-y: auto; }
+    .flower-mini-card { background: #141326; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .flower-mini-card-name { font-size: 14px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px; }
 
     @media (max-width: 1120px) { .categories-grid { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 1024px) {
       .news-layout { grid-template-columns: minmax(0, 1fr); }
       .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .table-header, body:not(.role-super) .table-header { display: none; }
-      .flower-row, body:not(.role-super) .flower-row { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; }
+      .table-header { display: none; }
+      .flower-row { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; }
       .col-owners { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid var(--border-subtle); }
-      .col-actions { grid-column: 1 / -1; justify-content: flex-end; }
     }
     @media (max-width: 768px) {
       body { flex-direction: column; }
@@ -279,21 +311,13 @@
       .nav-list { flex-direction: row; overflow-x: auto; gap: 6px; }
       .nav-item { flex-shrink: 0; white-space: nowrap; padding: 9px 12px; font-size: 13px; }
       .main-wrapper { width: 100%; padding: 12px; }
-      .top-header { padding: 12px 14px; }
       .content-frame { padding: 14px; border-radius: 16px; }
-      .flower-row, body:not(.role-super) .flower-row { grid-template-columns: 28px minmax(0, 1fr) auto; padding: 12px 14px; gap: 10px 8px; }
-      .col-stt { font-size: 12.5px; }
-      .col-name { font-size: 14px; gap: 8px; }
-      .flower-thumb { width: 34px; height: 34px; }
-      .badge-rarity { padding: 3px 10px; font-size: 11px; }
-      .col-owners { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid var(--border-subtle); gap: 6px; }
-      .owner-pill { padding: 4px 10px; font-size: 12px; }
-      .col-actions { grid-column: 1 / -1; justify-content: flex-end; }
-      .flower-view-title-32 { font-size: 24px; }
     }
   </style>
 </head>
 <body>
+
+  <div class="petal-layer" id="petalLayer" aria-hidden="true"></div>
 
   <aside class="sidebar">
     <div class="brand"><i class="fa-solid fa-fan"></i><span>ZERO GARDEN</span></div>
@@ -309,46 +333,27 @@
     <header class="top-header">
       <div class="welcome-text">👋 Chào mừng đến với <span>Zero Garden</span></div>
       <div class="header-actions">
-        <button class="btn-migrate super-only" id="btnMigrate" onclick="migrateFromSheets()">
-          <i class="fa-solid fa-file-import"></i> Nạp từ Sheets
-        </button>
-        <button class="btn-admin" id="btnAdminAuth" onclick="toggleAdminAuth()">
-          <i class="fa-solid fa-lock" id="adminIcon"></i><span id="adminText">Quyền Quản Trị</span>
-        </button>
-        <div class="badge-cloud super-only" onclick="loadFromFirebase(false)" title="Firebase Realtime">
-          <span class="dot-online" id="cloudDot"></span><span id="cloudText">Firebase</span>
+        <div class="badge-sheet" onclick="loadFromSheet(false)" title="Tải lại từ Google Sheet">
+          <span class="dot-online" id="sheetDot"></span><span id="sheetText">Google Sheet</span>
         </div>
       </div>
     </header>
 
     <section class="content-frame">
-      <!-- TAB 1: BẢNG TIN -->
       <div id="tab-dashboard" class="tab-view active">
         <div class="news-header">
           <div class="news-title"><i class="fa-solid fa-seedling"></i> Bảng Tin Hoa Viên</div>
-          <div class="news-subtitle">Khu vực cập nhật thông tin đồng bộ realtime toàn nhóm.</div>
+          <div class="news-subtitle">Đồng bộ trực tiếp từ Google Sheet Zero Garden.</div>
         </div>
         <div class="news-layout">
-          <div class="news-left">
-            <div class="news-cover-box" id="newsCoverBox">
-              <div class="news-cover-placeholder" id="newsCoverPlaceholder"><i class="fa-regular fa-image"></i>Chưa có ảnh bìa</div>
-              <img id="newsCoverImg" src="" alt="Ảnh bìa Hoa Viên" style="display:none;" />
-            </div>
-            <input type="file" id="newsFileInput" accept="image/*" style="display:none;" />
-            <button type="button" class="btn-upload-cover super-only" onclick="document.getElementById('newsFileInput').click()">
-              <i class="fa-regular fa-image"></i> Tải ảnh bìa lên
-            </button>
+          <div class="news-cover-box">
+            <div class="news-cover-placeholder" id="newsCoverPlaceholder"><i class="fa-regular fa-image"></i>Chưa có ảnh bìa</div>
+            <img id="newsCoverImg" src="" alt="Ảnh bìa" style="display:none;" />
           </div>
-          <div class="news-right">
-            <textarea id="newsContentInput" class="news-textarea" readonly placeholder="Nhập nội dung bảng tin..."></textarea>
-            <button type="button" class="btn-save-news super-only" id="btnSaveNews" onclick="saveNewsToCloud()">
-              <i class="fa-solid fa-cloud-arrow-up"></i> Lưu Bản Tin Lên Cloud
-            </button>
-          </div>
+          <div class="news-box-text" id="newsContentBox">Chúc cả nhà một ngày thật vui vẻ !!!!</div>
         </div>
       </div>
 
-      <!-- TAB 2: DANH SÁCH HOA -->
       <div id="tab-flowers" class="tab-view">
         <div class="stats-grid" id="statsGrid">
           <div class="stat-card active" data-filter="Tất cả"><i class="fa-solid fa-layer-group stat-icon icon-all"></i><div class="stat-count" id="count-all">0</div><div class="stat-label">TẤT CẢ</div></div>
@@ -356,25 +361,27 @@
           <div class="stat-card" data-filter="Vàng"><i class="fa-solid fa-star stat-icon icon-yellow"></i><div class="stat-count" id="count-yellow">0</div><div class="stat-label">VÀNG (CAM)</div></div>
           <div class="stat-card" data-filter="Tím"><i class="fa-solid fa-moon stat-icon icon-purple"></i><div class="stat-count" id="count-purple">0</div><div class="stat-label">TÍM</div></div>
         </div>
+
         <div class="toolbar">
           <div class="search-box">
             <i class="fa-solid fa-magnifying-glass"></i>
             <input type="text" id="searchInput" placeholder="Tìm kiếm tên hoa, người sở hữu..." />
           </div>
-          <button class="btn-add mod-only" id="btnOpenAdd"><i class="fa-solid fa-wand-magic-sparkles"></i> Trồng Hoa Mới</button>
+          <div class="add-guild-flower-box">
+            <button type="button" class="btn-add-guild-flower" onclick="openAddGuildFlowerModal()">
+              <i class="fa-solid fa-plus"></i> Thêm Hoa Mới Cho Hội
+            </button>
+          </div>
         </div>
+
         <div class="table-header">
-          <div>STT</div><div>TÊN HOA / VẬT PHẨM</div><div>PHẨM HOA</div><div>NGƯỜI SỞ HỮU</div><div class="super-only">HÀNH ĐỘNG</div>
+          <div>STT</div><div>TÊN HOA / VẬT PHẨM</div><div>PHẨM HOA</div><div>NGƯỜI SỞ HỮU</div>
         </div>
-        <div class="flower-list" id="flowerList"><div class="empty-state">Đang tải dữ liệu từ Firebase...</div></div>
+        <div class="flower-list" id="flowerList"><div class="empty-state">Đang tải dữ liệu từ Google Sheet...</div></div>
       </div>
 
-      <!-- TAB 3: THÀNH VIÊN -->
       <div id="tab-members" class="tab-view">
-        <div class="members-header-top">
-          <div class="section-title" style="margin-bottom:0;"><i class="fa-solid fa-users"></i> Quản Lý Thành Viên</div>
-          <button class="btn-add mod-only" onclick="openRecruitModal()"><i class="fa-solid fa-user-plus"></i> Chiêu Mộ Thành Viên</button>
-        </div>
+        <div class="section-title"><i class="fa-solid fa-users"></i> Danh Sách Thành Viên</div>
         <div class="toolbar">
           <div class="search-box">
             <i class="fa-solid fa-magnifying-glass"></i>
@@ -384,7 +391,6 @@
         <div class="members-grid" id="membersGrid"></div>
       </div>
 
-      <!-- TAB 4: LOẠI HOA -->
       <div id="tab-categories" class="tab-view">
         <div class="section-title"><i class="fa-solid fa-list-ul"></i> Kho Loại Hoa Theo Phẩm Hoa</div>
         <div class="toolbar">
@@ -398,131 +404,66 @@
     </section>
   </main>
 
-  <!-- Popup Xem Chi Tiết Hoa -->
-  <div class="modal-overlay" id="flowerDetailModal">
-    <div class="modal-flower-view">
-      <div class="edit-modal-top" style="margin-bottom:14px;">
-        <div class="edit-modal-title" style="font-size:16px; color:#94a3b8;">🌸 Chi Tiết Bông Hoa</div>
-        <button class="edit-modal-close" onclick="setModalVisible('flowerDetailModal', false)"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="edit-flower-showcase" style="margin:8px 0 0;">
-        <div class="flower-showcase-frame lg frame-Tím" id="viewFlowerFrame"><div class="flower-showcase-inner" id="viewFlowerImgWrap"></div></div>
-        <div class="flower-view-title-32" id="viewFlowerName32"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Popup Trồng Hoa Mới / Thêm Hoa Cho Thành Viên / Sửa Người Sở Hữu -->
-  <div class="modal-overlay" id="flowerModal">
-    <div class="modal-flower-edit">
+  <!-- Popup chỉnh sửa người sở hữu / thêm hoa mới cho hội (giống ảnh 2) -->
+  <div class="modal-overlay" id="flowerOwnerModal">
+    <div class="modal-owner-edit">
       <div class="edit-modal-top">
-        <div class="edit-modal-title" id="modalTitle">✏️ Chỉnh Sửa Người Sở Hữu</div>
-        <button class="edit-modal-close" onclick="setModalVisible('flowerModal', false)"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <input type="hidden" id="editId" value="" />
-
-      <div class="edit-flower-showcase" id="editFlowerShowcase" style="display:none;">
-        <div class="flower-showcase-frame frame-Đỏ" id="editFlowerFrame"><div class="flower-showcase-inner" id="editFlowerImgWrap"></div></div>
-        <div class="flower-showcase-name" id="editFlowerTitle"></div>
+        <div class="edit-modal-title" id="ownerModalTitle">✏️ Chỉnh Sửa Người Sở Hữu</div>
+        <button type="button" class="edit-modal-close" onclick="setModalVisible('flowerOwnerModal', false)"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
-      <div id="flowerWarehouseSection" style="display:none;">
-        <div class="field-label" style="margin-bottom:8px;">🌿 Chọn tên hoa từ kho Loại Hoa</div>
-        <div class="search-box" style="max-width:100%; margin-bottom:8px;">
-          <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="warehouseSearchInput" placeholder="Tìm hoa trong kho Loại Hoa..." oninput="renderWarehousePicker()" />
+      <input type="hidden" id="ownerEditFlowerId" value="" />
+
+      <div class="edit-flower-showcase" id="ownerFlowerShowcase">
+        <div class="flower-showcase-frame frame-Tím" id="ownerShowcaseFrame">
+          <div class="flower-showcase-inner" id="ownerShowcaseImgWrap"></div>
         </div>
-        <div class="warehouse-filter-bar" id="warehouseFilterBar">
-          <button type="button" class="w-filter-btn active" data-wfilter="Tất cả">Tất cả</button>
-          <button type="button" class="w-filter-btn" data-wfilter="Đỏ">Đỏ</button>
-          <button type="button" class="w-filter-btn" data-wfilter="Vàng">Cam</button>
-          <button type="button" class="w-filter-btn" data-wfilter="Tím">Tím</button>
-        </div>
-        <div class="warehouse-picker-box" id="warehousePickerBox"></div>
-        <input type="hidden" id="flowerName" value="" />
-        <input type="hidden" id="flowerRarity" value="Tím" />
-        <input type="hidden" id="flowerImage" value="" />
+        <div class="flower-showcase-name" id="ownerShowcaseName">Chọn hoa trong kho</div>
       </div>
 
-      <div id="ownerSelectionSection">
-        <div class="owner-section-header">
-          <div class="field-label">👤 Thuộc về ai?</div>
-          <button type="button" class="btn-select-all" id="btnToggleSelectAll">Chọn tất cả</button>
-        </div>
-        <div class="owner-checklist-box" id="ownerChecklistBox"></div>
+      <div class="warehouse-select-box" id="warehouseSelectBox" style="display:none;">
+        <div class="warehouse-select-label"><i class="fa-solid fa-seedling" style="color:#34d399;"></i> Chọn hoa trong kho Loại Hoa có sẵn</div>
+        <input type="text" class="warehouse-search-mini" id="warehouseModalSearch" placeholder="Tìm tên bông hoa trong kho..." oninput="renderWarehouseCatalogChoices()" />
+        <div class="warehouse-catalog-list" id="warehouseCatalogList"></div>
       </div>
 
-      <button type="button" class="btn-cloud-submit" id="btnSaveFlower">
+      <div class="owner-section-header">
+        <div class="field-label"><i class="fa-regular fa-user" style="color:#c084fc;"></i> Thuộc về ai?</div>
+        <button type="button" class="btn-select-all" id="btnToggleAllOwners" onclick="toggleSelectAllOwners()">Chọn tất cả</button>
+      </div>
+
+      <div class="owner-checklist-box" id="ownerChecklistBox"></div>
+
+      <button type="button" class="btn-cloud-submit" onclick="saveFlowerOwners()">
         <i class="fa-solid fa-cloud-arrow-up"></i> GỬI GẮM LÊN MÂY
       </button>
     </div>
   </div>
 
-  <!-- Popup Sửa Link Ảnh (Cấp 2) -->
-  <div class="modal-overlay" id="flowerImageModal">
-    <div class="modal-flower-edit">
+  <!-- Popup chi tiết hoa khi bấm từ tab Loại Hoa -->
+  <div class="modal-overlay" id="flowerDetailModal">
+    <div class="modal-flower-view">
       <div class="edit-modal-top">
-        <div class="edit-modal-title">🖼️ Chỉnh Sửa Link Ảnh</div>
-        <button class="edit-modal-close" onclick="setModalVisible('flowerImageModal', false)"><i class="fa-solid fa-xmark"></i></button>
+        <div class="edit-modal-title">🌸 Chi Tiết Bông Hoa</div>
+        <button class="edit-modal-close" onclick="setModalVisible('flowerDetailModal', false)"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <input type="hidden" id="imgEditFlowerId" value="" />
-      <div class="edit-flower-showcase" style="margin-top:0; margin-bottom:16px;">
-        <div class="flower-showcase-frame frame-Tím" id="imgPreviewFrame"><div class="flower-showcase-inner" id="imgPreviewWrap"></div></div>
-        <div class="flower-showcase-name" id="imgEditFlowerName"></div>
-      </div>
-      <div class="edit-form-group">
-        <label class="field-label">🔗 Đường dẫn ảnh hoa</label>
-        <input type="text" class="edit-input" id="imgEditUrlInput" placeholder="https://..." oninput="updateImagePreviewBox()" />
-      </div>
-      <button type="button" class="btn-cloud-submit" id="btnSaveFlowerImage" onclick="saveFlowerImageOnly()">
-        <i class="fa-solid fa-floppy-disk"></i> LƯU LINK ẢNH
-      </button>
+      <div class="flower-showcase-frame lg frame-Tím" id="viewFlowerFrame"><div class="flower-showcase-inner" id="viewFlowerImgWrap"></div></div>
+      <div class="flower-view-title-32" id="viewFlowerName32"></div>
     </div>
   </div>
 
-  <!-- Popup Chiêu Mộ / Cập Nhật Tên & Vai Vế Thành Viên -->
-  <div class="modal-overlay" id="recruitModal">
-    <div class="modal-flower-edit">
-      <div class="edit-modal-top">
-        <div class="edit-modal-title" id="recruitModalTitle">👤 Chiêu Mộ Thành Viên</div>
-        <button class="edit-modal-close" onclick="setModalVisible('recruitModal', false)"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <input type="hidden" id="recruitOldName" value="" />
-      <div class="edit-form-group">
-        <label class="field-label">Danh xưng</label>
-        <input type="text" class="edit-input" id="recruitNameInput" placeholder="Nhập tên người anh em..." />
-      </div>
-      <div class="edit-form-group">
-        <label class="field-label">Vai vế trong bang</label>
-        <select class="edit-select" id="recruitRoleSelect">
-          <option value="Thành Viên">Thành Viên</option>
-          <option value="Tinh Anh">Tinh Anh</option>
-          <option value="Quản Lý">Quản Lý</option>
-          <option value="Hội Phó">Hội Phó</option>
-          <option value="Hội Trưởng">Hội Trưởng</option>
-        </select>
-      </div>
-      <button type="button" class="btn-cloud-submit" id="btnRecruitSubmit" onclick="submitRecruitMember()">
-        <i class="fa-solid fa-user-check"></i> KẾT NẠP
-      </button>
-    </div>
-  </div>
-
-  <!-- Popup Thẻ Hoa Của Thành Viên -->
+  <!-- Popup xem danh sách hoa của 1 thành viên -->
   <div class="modal-overlay" id="memberFlowersModal">
     <div class="modal-wide">
       <div class="modal-header">
         <div>
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <h3 id="memberModalName" style="font-size:18px; color:#fff;">Tên Thành Viên</h3>
-            <span id="memberModalRole"></span>
+            <span id="memberModalRoleBadge"></span>
           </div>
           <div id="memberModalSub" style="font-size:13px; color:#94a3b8; margin-top:4px;"></div>
         </div>
-        <div class="modal-header-right">
-          <button type="button" class="btn-add-sm mod-only" onclick="openAddFlowerForSelectedMember()"><i class="fa-solid fa-plus"></i> Thêm Hoa</button>
-          <button class="modal-close-icon" onclick="setModalVisible('memberFlowersModal', false)"><i class="fa-solid fa-xmark"></i></button>
-        </div>
+        <button class="modal-close-icon" onclick="setModalVisible('memberFlowersModal', false)"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="modal-filter-bar" id="memberModalFilters">
         <button class="modal-filter-btn active" data-mfilter="Tất cả">Tất cả</button>
@@ -535,35 +476,84 @@
   </div>
 
   <script>
-    const FIREBASE_DB_URL = "https://bumpy-e2b9c-default-rtdb.asia-southeast1.firebasedatabase.app/zero_garden";
-    const OLD_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbz5nOFbNi8SnCApGOe7AQ333UVkx_25ajUxl8chTX3imdkC8_KfqFNUzpAuq4Lu1E0JiA/exec";
-    const PASS_MOD = "321444";
-    const PASS_SUPER = "bumpyne";
-    const CACHE_KEY = "zero_garden_fb_cache_v21";
+    const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzlw3lwgKuiFjVgGtcci5gb3y4FGYB3mhuQiUV4ZuT3jhYst4mOBnPVJH3Bv_p1o4bLrg/exec";
+    const CACHE_KEY = "zero_garden_sheet_flowers_v1";
 
-    let adminLevel = "";
     let flowers = [];
     let flowerCatalog = [];
     let allMembers = [];
+    let memberStatsFromSheet = {};
     let memberRoles = {};
-    let flowerImages = {};
     let newsData = { image: "", content: "Chúc cả nhà một ngày thật vui vẻ !!!!" };
 
     let currentFilter = "Tất cả";
     let selectedMemberName = "";
     let selectedMemberFilter = "Tất cả";
-    let selectedWarehouseFlowerId = "";
-    let warehouseForMemberName = "";
-    let warehouseRarityFilter = "Tất cả";
+    let pickedCatalogFlowerId = "";
 
-    const canManageMod = () => adminLevel === "mod" || adminLevel === "super";
-    const canManageSuper = () => adminLevel === "super";
-    const getOwnersArray = (owners) => Array.isArray(owners) ? owners : String(owners || "").split(",").map(s => s.trim()).filter(Boolean);
-    const hasAnyOwner = (item) => getOwnersArray(item && item.owners).length > 0;
+    (function initPetals() {
+      const layer = document.getElementById("petalLayer");
+      if (!layer) return;
+      const icons = ["🌸", "🌺", "💮", "🌷", "🍃"];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement("span");
+        el.className = "petal";
+        el.textContent = icons[i % icons.length];
+        el.style.left = (Math.random() * 100).toFixed(1) + "vw";
+        el.style.fontSize = (13 + Math.random() * 9).toFixed(0) + "px";
+        el.style.setProperty("--drift", ((Math.random() - 0.5) * 140).toFixed(0) + "px");
+        el.style.animationDuration = (9 + Math.random() * 8).toFixed(1) + "s";
+        el.style.animationDelay = (-Math.random() * 14).toFixed(1) + "s";
+        layer.appendChild(el);
+      }
+    })();
+
     const rarityLabelText = (r) => r === "Vàng" ? "Vàng (Cam)" : r;
     const escapeHtml = (str) => String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     const escapeJsStr = (str) => escapeHtml(str).replace(/'/g, "\\'");
-    const debounce = (fn, delay = 140) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), delay); }; };
+
+    function isInvalidFlowerTitle(name) {
+      const low = String(name || "").replace(/\u00A0/g, " ").normalize("NFC").trim().toLowerCase();
+      if (!low) return true;
+      return ["phẩm", "phẩm đỏ", "phẩm cam", "phẩm vàng", "phẩm tím", "tổng cộng", "tổng số hoa", "tổng"].includes(low);
+    }
+
+    function isValidMemberName(name) {
+      const clean = String(name || "").replace(/\u00A0/g, " ").trim();
+      if (!clean) return false;
+      const low = clean.normalize("NFC").toLowerCase();
+      if (low.includes("#error") || low.includes("#ref") || low.includes("#value") || low.includes("#name")) return false;
+      if (["x", "chó", "tên thành viên", "tổng số hoa", "phẩm đỏ", "phẩm cam", "phẩm tím", "chức vụ", "danh sách hoa sở hữu", "tổng cộng", "tổng"].includes(low)) return false;
+      return true;
+    }
+
+    function normalizeRarity(raw) {
+      const s = String(raw || "").normalize("NFC").trim().toLowerCase();
+      if (s.includes("đỏ") || s === "do" || s === "red" || s.includes("ssr") || s === "5") return "Đỏ";
+      if (s.includes("vàng") || s === "vang" || s === "cam") return "Vàng";
+      if (s === "yellow" || s === "orange" || s.includes("sr") || s === "4") return "Vàng";
+      return "Tím";
+    }
+
+    function normalizeRoleName(raw) {
+      const s = String(raw || "").normalize("NFC").trim().toLowerCase();
+      if (!s) return "Thành Viên";
+      if (s.includes("hội trưởng") || s === "ht") return "Hội Trưởng";
+      if (s.includes("hội phó") || s.includes("phó") || s === "hp") return "Hội Phó";
+      if (s.includes("quản lý") || s.includes("quản") || s === "ql") return "Quản Lý";
+      if (s.includes("tinh anh") || s === "ta") return "Tinh Anh";
+      return "Thành Viên";
+    }
+
+    function renderRoleBadgeHtml(memberName) {
+      const role = normalizeRoleName(memberRoles[memberName] || "Thành Viên");
+      let cls = "role-badge role-thanhvien";
+      if (role === "Hội Trưởng") cls = "role-badge role-hoitruong";
+      else if (role === "Hội Phó") cls = "role-badge role-pho";
+      else if (role === "Quản Lý") cls = "role-badge role-quanly";
+      else if (role === "Tinh Anh") cls = "role-badge role-tinhanh";
+      return `<span class="${cls}">${escapeHtml(role)}</span>`;
+    }
 
     window.setModalVisible = function(id, show) {
       const el = document.getElementById(id);
@@ -574,291 +564,444 @@
       ov.addEventListener("click", (e) => { if (e.target === ov) ov.classList.remove("show"); });
     });
 
-    function refreshMemberPopupIfOpen() {
-      if (document.getElementById("memberFlowersModal").classList.contains("show") && selectedMemberName) {
-        renderMemberModalContent();
-      }
-    }
-
-    function commitFlowersChange(syncFirebase = true) {
-      normalizeCatalogAndOwned();
-      saveLocalCache();
-      renderAllViews();
-      refreshMemberPopupIfOpen();
-      if (syncFirebase) return saveToFirebase("flowers", flowers);
-      return Promise.resolve(true);
-    }
-
-    // ================= CACHE & CHUẨN HÓA KHO HOA =================
-    function saveLocalCache() {
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ flowers, flowerCatalog, allMembers, memberRoles, flowerImages, newsData })); } catch (e) {}
-    }
-
-    function hydrateFromCache() {
+    function persistLocalState() {
       try {
-        const raw = localStorage.getItem(CACHE_KEY);
-        if (!raw) return false;
-        const c = JSON.parse(raw);
-        flowers = Array.isArray(c.flowers) ? c.flowers : [];
-        flowerCatalog = Array.isArray(c.flowerCatalog) ? c.flowerCatalog : [];
-        allMembers = Array.isArray(c.allMembers) ? c.allMembers : [];
-        memberRoles = (c.memberRoles && typeof c.memberRoles === "object") ? c.memberRoles : {};
-        flowerImages = (c.flowerImages && typeof c.flowerImages === "object") ? c.flowerImages : {};
-        if (c.newsData) newsData = c.newsData;
-        normalizeCatalogAndOwned();
-        renderAllViews();
-        return true;
-      } catch (e) { return false; }
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ flowerCatalog, flowers, allMembers, memberStatsFromSheet, memberRoles, newsData }));
+      } catch (e) {}
     }
 
-    function normalizeCatalogAndOwned() {
-      const catalogMap = new Map();
-      const ownedList = [];
-
-      (Array.isArray(flowerCatalog) ? flowerCatalog : []).forEach(c => {
-        if (!c || !c.name) return;
-        const clean = String(c.name).trim();
-        const key = clean.toLowerCase();
-        catalogMap.set(key, { id: c.id || ("cat_" + key), name: clean, rarity: c.rarity || "Tím", image: c.image || "" });
-      });
-
-      (Array.isArray(flowers) ? flowers : []).forEach(f => {
-        if (!f || !f.name) return;
-        const clean = String(f.name).trim();
-        const key = clean.toLowerCase();
-        const ownersArr = getOwnersArray(f.owners);
-
-        if (!catalogMap.has(key)) {
-          catalogMap.set(key, { id: f.id || ("cat_" + key), name: clean, rarity: f.rarity || "Tím", image: f.image || "" });
-        } else if (f.image && !catalogMap.get(key).image) {
-          catalogMap.get(key).image = f.image;
-        }
-
-        if (ownersArr.length > 0) {
-          const catInfo = catalogMap.get(key);
-          ownedList.push({ id: f.id || ("fl_" + key), name: clean, rarity: f.rarity || catInfo.rarity || "Tím", owners: ownersArr, image: f.image || catInfo.image || "" });
-        }
-      });
-
-      flowerCatalog = Array.from(catalogMap.values());
-      flowers = ownedList;
+    function getFlowerImg(item) {
+      const u = item && item.image ? String(item.image).trim() : "";
+      if (u && !u.includes("flower-placeholder")) return u;
+      const k = String((item && item.name) || "").normalize("NFC").trim().toLowerCase();
+      const hit = flowerCatalog.find(c => String(c.name || "").normalize("NFC").trim().toLowerCase() === k);
+      return (hit && hit.image && !String(hit.image).includes("flower-placeholder")) ? String(hit.image).trim() : "";
     }
 
-    function findFlowerById(id) {
-      return flowers.find(f => String(f.id) === String(id)) || flowerCatalog.find(c => String(c.id) === String(id));
-    }
-
-    function getFlowerImageUrl(item) {
-      if (item && item.image && !item.image.includes("flower-placeholder")) return item.image;
-      const key = String((item && item.name) || "").trim().toLowerCase();
-      if (flowerImages[key] && !flowerImages[key].includes("flower-placeholder")) return flowerImages[key];
-      const inCat = flowerCatalog.find(c => String(c.name || "").trim().toLowerCase() === key);
-      return (inCat && inCat.image && !inCat.image.includes("flower-placeholder")) ? inCat.image : "";
-    }
-
-    function renderFlowerIconHtml(item, sizeClass = "flower-thumb") {
-      const url = getFlowerImageUrl(item);
+    function renderFlowerIcon(item, cls = "flower-thumb") {
+      const url = getFlowerImg(item);
       if (url) {
-        return `<img class="${sizeClass}" src="${escapeHtml(url)}" alt="${escapeHtml(item.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<i class=\\'fa-solid fa-leaf\\' style=\\'color:#34d399;\\'></i>'">`;
+        return `<img class="${cls}" src="${escapeHtml(url)}" alt="${escapeHtml(item.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<i class=\\'fa-solid fa-leaf\\' style=\\'color:#34d399;\\'></i>'">`;
       }
       return `<i class="fa-solid fa-leaf" style="color:#34d399;"></i>`;
     }
 
-    function renderShowcaseBox(frameId, wrapId, item) {
-      document.getElementById(frameId).className = `flower-showcase-frame frame-${item.rarity}`;
-      const url = getFlowerImageUrl(item);
-      document.getElementById(wrapId).innerHTML = url
-        ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(item.name)}" referrerpolicy="no-referrer" onerror="this.outerHTML='<i class=\\'fa-solid fa-leaf\\'></i>'">`
+    function renderShowcaseCard(item) {
+      const rarity = normalizeRarity(item && item.rarity ? item.rarity : "Tím");
+      const frame = document.getElementById("ownerShowcaseFrame");
+      const wrap = document.getElementById("ownerShowcaseImgWrap");
+      const label = document.getElementById("ownerShowcaseName");
+      frame.className = `flower-showcase-frame frame-${rarity}`;
+      const url = getFlowerImg(item);
+      wrap.innerHTML = url
+        ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(item && item.name ? item.name : "")}" referrerpolicy="no-referrer" onerror="this.outerHTML='<i class=\\'fa-solid fa-leaf\\'></i>'">`
         : `<i class="fa-solid fa-leaf"></i>`;
+      label.textContent = (item && item.name) ? item.name : "Chọn hoa trong kho";
     }
 
-    function renderRoleBadgeHtml(memberName) {
-      const role = String(memberRoles[memberName] || "").trim();
-      if (!role) return "";
-      const lower = role.toLowerCase();
-      let cls = "role-badge";
-      if (lower.includes("hội phó") || lower.includes("phó")) cls += " role-pho";
-      else if (lower.includes("quản lý") || lower.includes("quản")) cls += " role-quanly";
-      else if (lower.includes("tinh anh")) cls += " role-tinhanh";
-      else if (lower.includes("thành viên")) cls += " role-thanhvien";
-      return `<span class="${cls}">${escapeHtml(role)}</span>`;
-    }
-
-    // ================= QUYỀN QUẢN TRỊ =================
-    function applyAdminUI() {
-      document.body.classList.toggle("role-mod", adminLevel === "mod");
-      document.body.classList.toggle("role-super", adminLevel === "super");
-
-      const btn = document.getElementById("btnAdminAuth");
-      const icon = document.getElementById("adminIcon");
-      const text = document.getElementById("adminText");
-      const textarea = document.getElementById("newsContentInput");
-
-      if (adminLevel === "super") {
-        btn.classList.add("unlocked"); icon.className = "fa-solid fa-crown"; text.textContent = "Quản Trị Toàn Quyền"; textarea.removeAttribute("readonly");
-      } else if (adminLevel === "mod") {
-        btn.classList.add("unlocked"); icon.className = "fa-solid fa-lock-open"; text.textContent = "Quản Trị (Hoa & TV)"; textarea.setAttribute("readonly", "true");
-      } else {
-        btn.classList.remove("unlocked"); icon.className = "fa-solid fa-lock"; text.textContent = "Quyền Quản Trị"; textarea.setAttribute("readonly", "true");
-      }
-
-      renderList();
-      renderMembers();
-      renderCategories();
-      refreshMemberPopupIfOpen();
-    }
-
-    window.toggleAdminAuth = function() {
-      if (adminLevel) {
-        if (confirm("Khóa lại Quyền Quản Trị?")) { adminLevel = ""; applyAdminUI(); }
-        return;
-      }
-      const pass = prompt("Nhập mật khẩu Quản Trị:");
-      if (pass === null) return;
-      if (pass === PASS_SUPER) { adminLevel = "super"; applyAdminUI(); }
-      else if (pass === PASS_MOD) { adminLevel = "mod"; applyAdminUI(); }
-      else alert("Mật khẩu không đúng!");
-    };
-
-    // ================= FIREBASE REALTIME =================
-    function setCloudStatus(status, text) {
-      const dot = document.getElementById("cloudDot");
-      const label = document.getElementById("cloudText");
+    function setStatus(state, text) {
+      const dot = document.getElementById("sheetDot");
+      const label = document.getElementById("sheetText");
       if (!dot || !label) return;
       dot.className = "dot-online";
-      if (status === "syncing") dot.classList.add("dot-syncing");
-      if (status === "error") dot.classList.add("dot-error");
+      if (state === "syncing") dot.classList.add("dot-syncing");
+      if (state === "error") dot.classList.add("dot-error");
       label.textContent = text;
     }
 
-    function applyDatabaseSnapshot(data) {
-      if (!data) return;
-      flowers = Array.isArray(data.flowers) ? data.flowers.filter(Boolean) : [];
-      flowerCatalog = Array.isArray(data.categories) ? data.categories.filter(Boolean) : [];
-      allMembers = Array.isArray(data.members) ? data.members.filter(Boolean) : [];
-      memberRoles = (data.roles && typeof data.roles === "object") ? data.roles : {};
-      flowerImages = (data.flower_images && typeof data.flower_images === "object") ? data.flower_images : {};
-      if (data.news) newsData = data.news;
-
-      normalizeCatalogAndOwned();
-      saveLocalCache();
-      renderAllViews();
-      refreshMemberPopupIfOpen();
-    }
-
-    async function loadFromFirebase(silent = false) {
-      setCloudStatus("syncing", silent ? "Đang đồng bộ..." : "Đang tải...");
-      try {
-        const res = await fetch(`${FIREBASE_DB_URL}.json`);
-        const data = await res.json();
-        if (data) applyDatabaseSnapshot(data);
-        else document.getElementById("flowerList").innerHTML = '<div class="empty-state">Firebase đang trống. Hãy mở quyền quản trị toàn quyền và bấm <strong>Nạp từ Sheets</strong>!</div>';
-        setCloudStatus("online", "Firebase");
-      } catch (err) {
-        console.error(err);
-        setCloudStatus("error", "Lỗi kết nối");
-      }
-    }
-
-    async function saveToFirebase(path, payload) {
-      setCloudStatus("syncing", "Đang lưu...");
-      try {
-        const url = path ? `${FIREBASE_DB_URL}/${path}.json` : `${FIREBASE_DB_URL}.json`;
-        const res = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        setCloudStatus("online", "Đã lưu");
-        setTimeout(() => setCloudStatus("online", "Firebase"), 1200);
-        return true;
-      } catch (err) {
-        console.error(err);
-        setCloudStatus("error", "Lỗi lưu");
-        alert("Không thể lưu lên Firebase. Hãy kiểm tra lại Rules của Realtime Database.");
-        return false;
-      }
-    }
-
-    function startRealtimeListener() {
-      try {
-        const evtSource = new EventSource(`${FIREBASE_DB_URL}.json`);
-        evtSource.addEventListener("put", (e) => {
-          try {
-            const msg = JSON.parse(e.data);
-            if (msg.path === "/" && msg.data) applyDatabaseSnapshot(msg.data);
-            else if (msg.path === "/flowers") { flowers = Array.isArray(msg.data) ? msg.data.filter(Boolean) : []; normalizeCatalogAndOwned(); saveLocalCache(); renderAllViews(); refreshMemberPopupIfOpen(); }
-            else if (msg.path === "/categories") { flowerCatalog = Array.isArray(msg.data) ? msg.data.filter(Boolean) : []; normalizeCatalogAndOwned(); saveLocalCache(); renderCategories(); }
-            else if (msg.path === "/members") { allMembers = Array.isArray(msg.data) ? msg.data.filter(Boolean) : []; saveLocalCache(); renderMembers(); }
-            else if (msg.path === "/roles") { memberRoles = (msg.data && typeof msg.data === "object") ? msg.data : {}; saveLocalCache(); renderMembers(); }
-            else if (msg.path === "/flower_images") { flowerImages = (msg.data && typeof msg.data === "object") ? msg.data : {}; saveLocalCache(); renderAllViews(); }
-            else if (msg.path === "/news" && msg.data) { newsData = msg.data; saveLocalCache(); renderNews(); }
-          } catch (err) {}
-        });
-      } catch (e) {}
-    }
-
-    window.migrateFromSheets = async function() {
-      if (!canManageSuper()) return alert("Cần quyền quản trị toàn quyền!");
-      if (!confirm("Lấy toàn bộ dữ liệu Hoa, Thành Viên và Bảng Tin từ Google Sheets cũ đổ sang Firebase?")) return;
-      const btn = document.getElementById("btnMigrate");
-      btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang nạp...';
-      try {
-        const data = await (await fetch(OLD_SHEET_API_URL)).json();
-        const sheetFlowers = Array.isArray(data) ? data : (data.flowers || []);
-        const fullPayload = {
-          flowers: sheetFlowers,
-          categories: flowerCatalog.length > 0 ? flowerCatalog : sheetFlowers,
-          members: Array.isArray(data.members) ? data.members : [],
-          roles: memberRoles,
-          flower_images: flowerImages,
-          news: data.news || newsData
-        };
-        if (await saveToFirebase("", fullPayload)) {
-          applyDatabaseSnapshot(fullPayload);
-          alert(`Chuyển dữ liệu thành công! Đã nạp ${sheetFlowers.length} loại hoa sang Firebase.`);
-        }
-      } catch (err) { alert("Lỗi khi đọc dữ liệu từ Google Sheets cũ."); }
-      btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-file-import"></i> Nạp từ Sheets';
-    };
-
-    // ================= BẢNG TIN =================
     function renderNews() {
       const imgEl = document.getElementById("newsCoverImg");
       const phEl = document.getElementById("newsCoverPlaceholder");
-      document.getElementById("newsContentInput").value = newsData.content || "";
-      imgEl.src = newsData.image || "";
-      imgEl.style.display = newsData.image ? "block" : "none";
-      phEl.style.display = newsData.image ? "none" : "block";
+      document.getElementById("newsContentBox").textContent = newsData.content || "Chúc cả nhà một ngày thật vui vẻ !!!!";
+      if (newsData.image) {
+        imgEl.src = newsData.image;
+        imgEl.style.display = "block";
+        phEl.style.display = "none";
+      } else {
+        imgEl.style.display = "none";
+        phEl.style.display = "block";
+      }
     }
 
-    document.getElementById("newsFileInput").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const scale = img.width > 1000 ? 1000 / img.width : 1;
-          canvas.width = img.width * scale; canvas.height = img.height * scale;
-          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          newsData.image = canvas.toDataURL("image/jpeg", 0.82);
-          renderNews();
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
+    function getCleanOwnedFlowers() {
+      return flowers.filter(item => {
+        if (!item || isInvalidFlowerTitle(item.name)) return false;
+        const owners = (Array.isArray(item.owners) ? item.owners : []).filter(isValidMemberName);
+        return owners.length > 0;
+      }).map(item => ({
+        ...item,
+        rarity: normalizeRarity(item.rarity),
+        owners: Array.from(new Set((item.owners || []).filter(isValidMemberName)))
+      }));
+    }
 
-    window.saveNewsToCloud = async function() {
-      if (!canManageSuper()) return alert("Bạn cần quyền quản trị toàn quyền để sửa Bảng Tin!");
-      const btn = document.getElementById("btnSaveNews");
-      newsData.content = document.getElementById("newsContentInput").value;
-      saveLocalCache(); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...';
-      const ok = await saveToFirebase("news", newsData);
-      btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Lưu Bản Tin Lên Cloud';
-      if (ok) alert("Đã lưu Bảng Tin lên Firebase thành công!");
+    function updateCounts() {
+      const owned = getCleanOwnedFlowers();
+      document.getElementById("count-all").textContent = owned.length;
+      document.getElementById("count-red").textContent = owned.filter(f => f.rarity === "Đỏ").length;
+      document.getElementById("count-yellow").textContent = owned.filter(f => f.rarity === "Vàng").length;
+      document.getElementById("count-purple").textContent = owned.filter(f => f.rarity === "Tím").length;
+    }
+
+    function renderList() {
+      const kw = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const box = document.getElementById("flowerList");
+      const owned = getCleanOwnedFlowers();
+
+      const list = owned.filter(item => {
+        const matchRarity = currentFilter === "Tất cả" || item.rarity === currentFilter;
+        const matchKw = !kw ||
+          String(item.name || "").toLowerCase().includes(kw) ||
+          item.owners.some(o => o.toLowerCase().includes(kw));
+        return matchRarity && matchKw;
+      });
+
+      if (list.length === 0) {
+        box.innerHTML = '<div class="empty-state">Chưa có dữ liệu hoa sở hữu.</div>';
+        updateCounts();
+        return;
+      }
+
+      box.innerHTML = list.map((item, idx) => {
+        const ownersHtml = item.owners
+          .map(o => `<span class="owner-pill" onclick="event.stopPropagation(); openMemberModal('${escapeJsStr(o)}')"><i class="fa-regular fa-user"></i> ${escapeHtml(o)}</span>`)
+          .join("");
+        return `
+          <div class="flower-row" onclick="openEditOwnersModal('${escapeJsStr(item.id)}')">
+            <div class="col-stt">${idx + 1}</div>
+            <div class="col-name">${renderFlowerIcon(item, "flower-thumb")}<span>${escapeHtml(item.name)}</span></div>
+            <div><span class="badge-rarity rarity-${item.rarity}">${rarityLabelText(item.rarity)}</span></div>
+            <div class="col-owners">${ownersHtml}</div>
+          </div>`;
+      }).join("");
+      updateCounts();
+    }
+
+    function getAllMemberOptions() {
+      const set = new Set(allMembers.filter(isValidMemberName));
+      getCleanOwnedFlowers().forEach(f => f.owners.forEach(o => set.add(o)));
+      return Array.from(set);
+    }
+
+    function renderOwnerChecklist(selectedOwners = []) {
+      const box = document.getElementById("ownerChecklistBox");
+      const selectedSet = new Set(selectedOwners.map(o => String(o).toLowerCase()));
+      const members = getAllMemberOptions();
+
+      if (members.length === 0) {
+        box.innerHTML = '<div style="color:#94a3b8;font-size:13px;padding:8px;text-align:center;">Chưa có danh sách thành viên.</div>';
+        return;
+      }
+
+      box.innerHTML = members.map(m => `
+        <label class="owner-check-item">
+          <input type="checkbox" class="owner-cb" value="${escapeHtml(m)}" ${selectedSet.has(m.toLowerCase()) ? "checked" : ""} onchange="syncToggleAllOwnersLabel()" />
+          <span>${escapeHtml(m)}</span>
+        </label>`).join("");
+      syncToggleAllOwnersLabel();
+    }
+
+    function syncToggleAllOwnersLabel() {
+      const cbs = Array.from(document.querySelectorAll("#ownerChecklistBox .owner-cb"));
+      const btn = document.getElementById("btnToggleAllOwners");
+      btn.textContent = (cbs.length > 0 && cbs.every(c => c.checked)) ? "Bỏ chọn hết" : "Chọn tất cả";
+    }
+
+    window.toggleSelectAllOwners = function() {
+      const cbs = Array.from(document.querySelectorAll("#ownerChecklistBox .owner-cb"));
+      const allChecked = cbs.length > 0 && cbs.every(c => c.checked);
+      cbs.forEach(c => { c.checked = !allChecked; });
+      syncToggleAllOwnersLabel();
     };
 
-    // ================= RENDER DANH SÁCH HOA & THỐNG KÊ =================
+    window.openEditOwnersModal = function(flowerId) {
+      const item = getCleanOwnedFlowers().find(f => String(f.id) === String(flowerId));
+      if (!item) return;
+      pickedCatalogFlowerId = "";
+      document.getElementById("ownerModalTitle").textContent = "✏️ Chỉnh Sửa Người Sở Hữu";
+      document.getElementById("ownerEditFlowerId").value = item.id;
+      document.getElementById("warehouseSelectBox").style.display = "none";
+      renderShowcaseCard(item);
+      renderOwnerChecklist(item.owners);
+      setModalVisible("flowerOwnerModal", true);
+    };
+
+    window.openAddGuildFlowerModal = function() {
+      pickedCatalogFlowerId = "";
+      document.getElementById("ownerModalTitle").textContent = "🌱 Thêm Hoa Mới Cho Hội";
+      document.getElementById("ownerEditFlowerId").value = "";
+      document.getElementById("warehouseSelectBox").style.display = "block";
+      document.getElementById("warehouseModalSearch").value = "";
+      renderShowcaseCard({ name: "Chọn hoa trong kho", rarity: "Tím", image: "" });
+      renderWarehouseCatalogChoices();
+      renderOwnerChecklist([]);
+      setModalVisible("flowerOwnerModal", true);
+    };
+
+    window.renderWarehouseCatalogChoices = function() {
+      const kw = (document.getElementById("warehouseModalSearch").value || "").toLowerCase().trim();
+      const box = document.getElementById("warehouseCatalogList");
+      const list = flowerCatalog.filter(c => c && c.name && (!kw || String(c.name).toLowerCase().includes(kw)));
+
+      if (list.length === 0) {
+        box.innerHTML = '<div style="color:#94a3b8;font-size:12.5px;padding:8px;text-align:center;">Không có loại hoa phù hợp trong kho.</div>';
+        return;
+      }
+
+      box.innerHTML = list.map(c => {
+        const r = normalizeRarity(c.rarity);
+        const active = String(c.id) === String(pickedCatalogFlowerId) ? "active" : "";
+        return `
+          <div class="warehouse-catalog-row ${active}" onclick="pickCatalogFlowerForGuild('${escapeJsStr(c.id)}')">
+            <div class="warehouse-catalog-left">
+              ${renderFlowerIcon(c, "flower-thumb-sm")}
+              <span class="warehouse-catalog-title">${escapeHtml(c.name)}</span>
+            </div>
+            <span class="badge-rarity rarity-${r}" style="font-size:10.5px;padding:2px 9px;">${rarityLabelText(r)}</span>
+          </div>`;
+      }).join("");
+    };
+
+    window.pickCatalogFlowerForGuild = function(catId) {
+      const cat = flowerCatalog.find(c => String(c.id) === String(catId));
+      if (!cat) return;
+      pickedCatalogFlowerId = cat.id;
+      renderShowcaseCard(cat);
+      renderWarehouseCatalogChoices();
+
+      const key = String(cat.name).normalize("NFC").trim().toLowerCase();
+      const existing = getCleanOwnedFlowers().find(f => String(f.name).normalize("NFC").trim().toLowerCase() === key);
+      if (existing) {
+        renderOwnerChecklist(existing.owners);
+      }
+    };
+
+    window.saveFlowerOwners = function() {
+      const editId = document.getElementById("ownerEditFlowerId").value.trim();
+      const checkedOwners = Array.from(document.querySelectorAll("#ownerChecklistBox .owner-cb:checked")).map(cb => cb.value);
+
+      if (editId) {
+        const idx = flowers.findIndex(f => String(f.id) === String(editId));
+        if (idx !== -1) {
+          if (checkedOwners.length > 0) {
+            flowers[idx] = { ...flowers[idx], owners: checkedOwners };
+          } else {
+            flowers.splice(idx, 1);
+          }
+        }
+      } else {
+        const cat = flowerCatalog.find(c => String(c.id) === String(pickedCatalogFlowerId));
+        if (!cat) {
+          alert("Vui lòng chọn một bông hoa trong kho Loại Hoa có sẵn!");
+          return;
+        }
+        if (checkedOwners.length === 0) {
+          alert("Vui lòng chọn ít nhất một thành viên sở hữu!");
+          return;
+        }
+        const key = String(cat.name).normalize("NFC").trim().toLowerCase();
+        const existingIdx = flowers.findIndex(f => String(f.name || "").normalize("NFC").trim().toLowerCase() === key);
+        if (existingIdx !== -1) {
+          flowers[existingIdx] = {
+            ...flowers[existingIdx],
+            rarity: normalizeRarity(cat.rarity),
+            owners: Array.from(new Set(checkedOwners)),
+            image: getFlowerImg(cat)
+          };
+        } else {
+          flowers.push({
+            id: "fl_" + Date.now(),
+            name: cat.name,
+            rarity: normalizeRarity(cat.rarity),
+            owners: checkedOwners,
+            image: getFlowerImg(cat)
+          });
+        }
+      }
+
+      persistLocalState();
+      renderList();
+      renderMembers();
+      setModalVisible("flowerOwnerModal", false);
+    };
+
+    function getMemberMap() {
+      const map = {};
+      allMembers.filter(isValidMemberName).forEach(m => { map[m] = []; });
+      getCleanOwnedFlowers().forEach(f => f.owners.forEach(o => {
+        if (!map[o]) map[o] = [];
+        map[o].push(f);
+      }));
+      return map;
+    }
+
+    function computeMemberCounts(name, list) {
+      if (list.length > 0) {
+        return {
+          total: list.length,
+          red: list.filter(f => f.rarity === "Đỏ").length,
+          yellow: list.filter(f => f.rarity === "Vàng").length,
+          purple: list.filter(f => f.rarity === "Tím").length
+        };
+      }
+      const st = memberStatsFromSheet[name];
+      if (st && Number.isFinite(Number(st.total))) {
+        return {
+          total: Number(st.total),
+          red: Number(st.red || 0),
+          yellow: Number(st.yellow || 0),
+          purple: Number(st.purple || 0)
+        };
+      }
+      return { total: 0, red: 0, yellow: 0, purple: 0 };
+    }
+
+    function renderMembers() {
+      const kw = (document.getElementById("memberSearchInput").value || "").toLowerCase().trim();
+      const map = getMemberMap();
+      const entries = Object.entries(map)
+        .filter(([n]) => isValidMemberName(n) && n.toLowerCase().includes(kw))
+        .sort((a, b) => computeMemberCounts(b[0], b[1]).total - computeMemberCounts(a[0], a[1]).total);
+
+      const grid = document.getElementById("membersGrid");
+      if (entries.length === 0) {
+        grid.innerHTML = '<div class="empty-state">Không tìm thấy thành viên.</div>';
+        return;
+      }
+
+      grid.innerHTML = entries.map(([name, list]) => {
+        const cnt = computeMemberCounts(name, list);
+        const safeName = escapeJsStr(name);
+        return `
+          <div class="member-card" onclick="openMemberModal('${safeName}')">
+            <button type="button" class="btn-member-edit-corner" title="Xem kho hoa của thành viên" onclick="event.stopPropagation(); openMemberModal('${safeName}')">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            <div class="member-card-top">
+              <div class="member-avatar"><i class="fa-solid fa-user"></i></div>
+              <div>
+                <div class="member-name-row">
+                  <span class="member-name">${escapeHtml(name)}</span>
+                  ${renderRoleBadgeHtml(name)}
+                </div>
+                <div class="member-total">Tổng số hoa: <strong>${cnt.total}</strong></div>
+              </div>
+            </div>
+            <div class="member-mini-stats">
+              <span class="mini-badge mini-red">Đỏ: ${cnt.red}</span>
+              <span class="mini-badge mini-yellow">Cam: ${cnt.yellow}</span>
+              <span class="mini-badge mini-purple">Tím: ${cnt.purple}</span>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    window.openMemberModal = function(name) {
+      selectedMemberName = name;
+      selectedMemberFilter = "Tất cả";
+      document.querySelectorAll("#memberModalFilters .modal-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.mfilter === "Tất cả"));
+      renderMemberModalContent();
+      setModalVisible("memberFlowersModal", true);
+    };
+
+    function renderMemberModalContent() {
+      const list = getMemberMap()[selectedMemberName] || [];
+      const filtered = selectedMemberFilter === "Tất cả" ? list : list.filter(f => f.rarity === selectedMemberFilter);
+      const cnt = computeMemberCounts(selectedMemberName, list);
+
+      document.getElementById("memberModalName").textContent = selectedMemberName;
+      document.getElementById("memberModalRoleBadge").innerHTML = renderRoleBadgeHtml(selectedMemberName);
+      document.getElementById("memberModalSub").textContent = `Tổng số hoa: ${cnt.total} (Đỏ: ${cnt.red} · Cam: ${cnt.yellow} · Tím: ${cnt.purple})`;
+
+      const grid = document.getElementById("memberModalGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Chưa có hoa nào trong mục này.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(f => `
+        <div class="flower-mini-card">
+          <div class="flower-mini-card-name">${renderFlowerIcon(f, "flower-thumb-sm")}<span>${escapeHtml(f.name)}</span></div>
+          <div><span class="badge-rarity rarity-${f.rarity}">${rarityLabelText(f.rarity)}</span></div>
+        </div>`).join("");
+    }
+
+    function renderCategories() {
+      const kw = (document.getElementById("categorySearchInput").value || "").toLowerCase().trim();
+      document.getElementById("categoriesGrid").innerHTML = ["Đỏ", "Vàng", "Tím"].map(rarity => {
+        const list = flowerCatalog.filter(f => f.rarity === rarity && (!kw || String(f.name || "").toLowerCase().includes(kw)));
+        const itemsHtml = list.length > 0
+          ? `<div class="cat-flower-list">` + list.map(f => `
+              <div class="cat-flower-item" onclick="openFlowerDetailModal('${escapeJsStr(f.id)}')">
+                ${renderFlowerIcon(f, "flower-thumb-cat")}<span>${escapeHtml(f.name)}</span>
+              </div>`).join("") + `</div>`
+          : '<div style="color:#64748b;font-size:13px;padding:8px 0;">Không có hoa phù hợp.</div>';
+        return `
+          <div class="info-card">
+            <div class="info-card-header">
+              <span class="badge-rarity rarity-${rarity}">${rarity === "Vàng" ? "Phẩm Vàng (Cam)" : `Phẩm ${rarity}`}</span>
+              <div class="info-card-count">${list.length} loại</div>
+            </div>
+            ${itemsHtml}
+          </div>`;
+      }).join("");
+    }
+
+    window.openFlowerDetailModal = function(id) {
+      const item = flowerCatalog.find(c => String(c.id) === String(id));
+      if (!item) return;
+      const r = normalizeRarity(item.rarity);
+      document.getElementById("viewFlowerFrame").className = `flower-showcase-frame lg frame-${r}`;
+      const url = getFlowerImg(item);
+      document.getElementById("viewFlowerImgWrap").innerHTML = url
+        ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(item.name)}" referrerpolicy="no-referrer" onerror="this.outerHTML='<i class=\\'fa-solid fa-leaf\\'></i>'">`
+        : `<i class="fa-solid fa-leaf"></i>`;
+      document.getElementById("viewFlowerName32").textContent = item.name;
+      setModalVisible("flowerDetailModal", true);
+    };
+
+    function applySheetPayload(data) {
+      if (!data) return;
+      flowerCatalog = (Array.isArray(data.categories) ? data.categories : []).map((c, i) => ({
+        id: c.id || ("cat_" + i),
+        name: String(c.name || "").trim(),
+        rarity: normalizeRarity(c.rarity),
+        image: String(c.image || "").trim()
+      })).filter(c => c.name && !isInvalidFlowerTitle(c.name));
+
+      flowers = (Array.isArray(data.flowers) ? data.flowers : []).map((f, i) => ({
+        id: f.id || ("fl_" + i),
+        name: String(f.name || "").trim(),
+        rarity: normalizeRarity(f.rarity),
+        owners: Array.isArray(f.owners) ? f.owners.filter(isValidMemberName) : [],
+        image: String(f.image || "").trim()
+      })).filter(f => f.name && !isInvalidFlowerTitle(f.name));
+
+      allMembers = Array.from(new Set((Array.isArray(data.members) ? data.members : []).filter(isValidMemberName)));
+      memberStatsFromSheet = (data.memberStats && typeof data.memberStats === "object") ? data.memberStats : {};
+      memberRoles = (data.roles && typeof data.roles === "object") ? data.roles : {};
+      if (data.news) newsData = data.news;
+
+      persistLocalState();
+      renderNews();
+      renderList();
+      renderMembers();
+      renderCategories();
+    }
+
+    async function loadFromSheet(silent = false) {
+      setStatus("syncing", silent ? "Đang cập nhật..." : "Đang tải...");
+      try {
+        const res = await fetch(SHEET_API_URL);
+        const data = await res.json();
+        applySheetPayload(data);
+        setStatus("online", "Google Sheet");
+      } catch (e) {
+        console.error(e);
+        setStatus("error", "Lỗi tải Sheet");
+      }
+    }
+
     document.querySelectorAll(".nav-item").forEach(item => {
       item.addEventListener("click", () => {
         document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
@@ -868,505 +1011,34 @@
       });
     });
 
-    function getAllMemberNames() {
-      const set = new Set(allMembers);
-      flowers.forEach(f => getOwnersArray(f.owners).forEach(o => set.add(o)));
-      return Array.from(set);
-    }
-
-    function renderAllViews() {
-      renderNews();
-      renderList();
-      renderMembers();
-      renderCategories();
-    }
-
-    function updateCounts() {
-      const owned = flowers.filter(hasAnyOwner);
-      document.getElementById("count-all").textContent = owned.length;
-      document.getElementById("count-red").textContent = owned.filter(f => f.rarity === "Đỏ").length;
-      document.getElementById("count-yellow").textContent = owned.filter(f => f.rarity === "Vàng").length;
-      document.getElementById("count-purple").textContent = owned.filter(f => f.rarity === "Tím").length;
-    }
-
-    function renderList() {
-      const keyword = document.getElementById("searchInput").value.toLowerCase().trim();
-      const container = document.getElementById("flowerList");
-      const isSuper = canManageSuper();
-
-      const filtered = flowers.filter(item => {
-        if (!hasAnyOwner(item)) return false;
-        const ownersArr = getOwnersArray(item.owners);
-        return (currentFilter === "Tất cả" || item.rarity === currentFilter) &&
-          (String(item.name || "").toLowerCase().includes(keyword) || ownersArr.some(o => o.toLowerCase().includes(keyword)));
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = '<div class="empty-state">Chưa có bông hoa nào thuộc sở hữu thành viên hội.</div>';
-        updateCounts();
-        return;
-      }
-
-      container.innerHTML = filtered.map((item, idx) => {
-        const ownersHtml = getOwnersArray(item.owners)
-          .map(o => `<span class="owner-pill" onclick="event.stopPropagation(); openMemberModal('${escapeJsStr(o)}')"><i class="fa-regular fa-user"></i> ${escapeHtml(o)}</span>`)
-          .join("");
-        const actionHtml = isSuper ? `
-          <div class="col-actions">
-            <button class="btn-action btn-edit" onclick="event.stopPropagation(); editFlower('${item.id}')"><i class="fa-solid fa-pen"></i> Sửa</button>
-            <button class="btn-action btn-delete" onclick="event.stopPropagation(); deleteFlower('${item.id}')"><i class="fa-solid fa-xmark"></i> Xóa</button>
-          </div>` : "";
-
-        return `
-          <div class="flower-row" onclick="if(canManageMod()) editFlower('${item.id}')">
-            <div class="col-stt">${idx + 1}</div>
-            <div class="col-name">${renderFlowerIconHtml(item, "flower-thumb")} <span>${escapeHtml(item.name)}</span></div>
-            <div class="col-rarity"><span class="badge-rarity rarity-${item.rarity}">${rarityLabelText(item.rarity)}</span></div>
-            <div class="col-owners">${ownersHtml}</div>
-            ${actionHtml}
-          </div>`;
-      }).join("");
-
-      updateCounts();
-    }
-
-    // ================= RENDER THÀNH VIÊN =================
-    function getMemberMap() {
-      const map = {};
-      allMembers.forEach(m => { map[m] = []; });
-      flowers.forEach(f => getOwnersArray(f.owners).forEach(o => { (map[o] = map[o] || []).push(f); }));
-      return map;
-    }
-
-    function renderMembers() {
-      const keyword = (document.getElementById("memberSearchInput").value || "").toLowerCase().trim();
-      const entries = Object.entries(getMemberMap()).filter(([n]) => n.toLowerCase().includes(keyword)).sort((a, b) => b[1].length - a[1].length);
-      const grid = document.getElementById("membersGrid");
-      const isSuper = canManageSuper();
-      const canMod = canManageMod();
-
-      if (entries.length === 0) { grid.innerHTML = '<div class="empty-state">Không tìm thấy thành viên nào.</div>'; return; }
-
-      grid.innerHTML = entries.map(([name, list]) => {
-        const red = list.filter(f => f.rarity === "Đỏ").length;
-        const yellow = list.filter(f => f.rarity === "Vàng").length;
-        const purple = list.filter(f => f.rarity === "Tím").length;
-        const safeName = escapeJsStr(name);
-
-        const editRoleBtn = isSuper ? `<button type="button" class="btn-edit-role" title="Cập nhật tên & vai vế" onclick="event.stopPropagation(); openRecruitModal('${safeName}')"><i class="fa-solid fa-pen"></i></button>` : "";
-        const delMemberBtn = canMod ? `<button type="button" class="btn-delete-member" title="Xóa thành viên" onclick="event.stopPropagation(); deleteMember('${safeName}')"><i class="fa-solid fa-trash"></i></button>` : "";
-
-        return `
-          <div class="member-card" onclick="openMemberModal('${safeName}')">
-            <div class="member-card-actions">${editRoleBtn}${delMemberBtn}</div>
-            <div class="member-card-top">
-              <div class="member-avatar"><i class="fa-solid fa-user"></i></div>
-              <div>
-                <div class="member-name-row"><span class="member-name">${escapeHtml(name)}</span>${renderRoleBadgeHtml(name)}</div>
-                <div class="member-total">Đang sở hữu <strong>${list.length}</strong> loại hoa</div>
-              </div>
-            </div>
-            <div class="member-mini-stats">
-              <span class="mini-badge mini-red">Đỏ: ${red}</span>
-              <span class="mini-badge mini-yellow">Vàng: ${yellow}</span>
-              <span class="mini-badge mini-purple">Tím: ${purple}</span>
-            </div>
-            ${isSuper ? '<div class="member-card-footer"><span>Xem thẻ hoa</span><i class="fa-solid fa-arrow-right"></i></div>' : ""}
-          </div>`;
-      }).join("");
-    }
-
-    window.deleteMember = async function(memberName) {
-      if (!canManageMod()) return;
-      if (!confirm(`Xóa thành viên "${memberName}" khỏi danh sách?`)) return;
-
-      const targetLower = String(memberName).toLowerCase();
-      allMembers = allMembers.filter(m => m.toLowerCase() !== targetLower);
-      Object.keys(memberRoles).forEach(k => { if (k.toLowerCase() === targetLower) delete memberRoles[k]; });
-      flowers = flowers.map(f => ({ ...f, owners: getOwnersArray(f.owners).filter(o => o.toLowerCase() !== targetLower) })).filter(hasAnyOwner);
-
-      if (selectedMemberName.toLowerCase() === targetLower) {
-        selectedMemberName = "";
-        setModalVisible("memberFlowersModal", false);
-      }
-
-      normalizeCatalogAndOwned(); saveLocalCache(); renderAllViews();
-      await saveToFirebase("members", allMembers);
-      await saveToFirebase("roles", memberRoles);
-      await saveToFirebase("flowers", flowers);
-    };
-
-    window.openMemberModal = function(memberName) {
-      selectedMemberName = memberName;
-      selectedMemberFilter = "Tất cả";
-      document.querySelectorAll("#memberModalFilters .modal-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.mfilter === "Tất cả"));
-      renderMemberModalContent();
-      setModalVisible("memberFlowersModal", true);
-    };
-
-    window.removeFlowerFromMember = async function(flowerId, memberName) {
-      if (!canManageMod()) return;
-      const idx = flowers.findIndex(f => String(f.id) === String(flowerId));
-      if (idx === -1) return;
-      const nextOwners = getOwnersArray(flowers[idx].owners).filter(o => o.toLowerCase() !== String(memberName).toLowerCase());
-      if (nextOwners.length > 0) flowers[idx] = { ...flowers[idx], owners: nextOwners };
-      else flowers.splice(idx, 1);
-      await commitFlowersChange(true);
-    };
-
-    function renderMemberModalContent() {
-      const list = getMemberMap()[selectedMemberName] || [];
-      const filtered = selectedMemberFilter === "Tất cả" ? list : list.filter(f => f.rarity === selectedMemberFilter);
-      const canEdit = canManageMod();
-      const safeMember = escapeJsStr(selectedMemberName);
-
-      document.getElementById("memberModalName").textContent = selectedMemberName;
-      document.getElementById("memberModalRole").innerHTML = renderRoleBadgeHtml(selectedMemberName);
-      document.getElementById("memberModalSub").textContent = `Tổng cộng: ${list.length} loại hoa`;
-
-      const grid = document.getElementById("memberModalGrid");
-      if (filtered.length === 0) { grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Không có hoa nào thuộc mục này.</div>'; return; }
-
-      grid.innerHTML = filtered.map(f => {
-        const delBtn = canEdit ? `<button type="button" class="btn-remove-member-flower" title="Xóa hoa khỏi thành viên" onclick="event.stopPropagation(); removeFlowerFromMember('${f.id}', '${safeMember}')"><i class="fa-solid fa-xmark"></i></button>` : "";
-        return `
-          <div class="flower-mini-card" onclick="if(canManageSuper()){setModalVisible('memberFlowersModal', false); editFlower('${f.id}');}">
-            ${delBtn}
-            <div class="flower-mini-card-name">${renderFlowerIconHtml(f, "flower-thumb-sm")}<span>${escapeHtml(f.name)}</span></div>
-            <div><span class="badge-rarity rarity-${f.rarity}">${rarityLabelText(f.rarity)}</span></div>
-          </div>`;
-      }).join("");
-    }
-
-    // ================= RENDER KHO LOẠI HOA =================
-    function renderCategories() {
-      const keyword = (document.getElementById("categorySearchInput")?.value || "").toLowerCase().trim();
-      const isSuper = canManageSuper();
-
-      document.getElementById("categoriesGrid").innerHTML = ["Đỏ", "Vàng", "Tím"].map(rarity => {
-        const list = flowerCatalog.filter(f => f.rarity === rarity && (!keyword || String(f.name || "").toLowerCase().includes(keyword)));
-        const itemsHtml = list.length > 0
-          ? `<div class="cat-flower-list">` + list.map(f => {
-              const imgBtn = isSuper ? `<button type="button" class="btn-edit-cat-img" title="Chỉnh sửa link ảnh" onclick="event.stopPropagation(); openFlowerImageModal('${f.id}')"><i class="fa-solid fa-image"></i></button>` : "";
-              return `<div class="cat-flower-item" onclick="openFlowerDetailModal('${f.id}')"><div class="cat-flower-left">${renderFlowerIconHtml(f, "flower-thumb-cat")}<span class="cat-flower-name">${escapeHtml(f.name)}</span></div>${imgBtn}</div>`;
-            }).join("") + `</div>`
-          : '<div style="color:#64748b;font-size:13px;padding:8px 0;">Không có hoa phù hợp trong kho.</div>';
-
-        return `
-          <div class="info-card">
-            <div class="info-card-header"><span class="badge-rarity rarity-${rarity}">${rarity === "Vàng" ? "Phẩm Vàng (Cam)" : `Phẩm ${rarity}`}</span><div class="info-card-count">${list.length} loại</div></div>
-            ${itemsHtml}
-          </div>`;
-      }).join("");
-    }
-
-    window.openFlowerDetailModal = function(id) {
-      const item = findFlowerById(id);
-      if (!item) return;
-      renderShowcaseBox("viewFlowerFrame", "viewFlowerImgWrap", item);
-      document.getElementById("viewFlowerFrame").classList.add("lg");
-      document.getElementById("viewFlowerName32").textContent = item.name;
-      setModalVisible("flowerDetailModal", true);
-    };
-
-    window.openFlowerImageModal = function(id) {
-      if (!canManageSuper()) return;
-      const item = findFlowerById(id);
-      if (!item) return;
-      document.getElementById("imgEditFlowerId").value = item.id;
-      document.getElementById("imgEditFlowerName").textContent = item.name;
-      renderShowcaseBox("imgPreviewFrame", "imgPreviewWrap", item);
-      document.getElementById("imgEditUrlInput").value = getFlowerImageUrl(item);
-      updateImagePreviewBox();
-      setModalVisible("flowerImageModal", true);
-    };
-
-    window.updateImagePreviewBox = function() {
-      const url = document.getElementById("imgEditUrlInput").value.trim();
-      document.getElementById("imgPreviewWrap").innerHTML = url ? `<img src="${escapeHtml(url)}" alt="Preview" referrerpolicy="no-referrer" onerror="this.outerHTML='<i class=\\'fa-solid fa-leaf\\'></i>'">` : `<i class="fa-solid fa-leaf"></i>`;
-    };
-
-    window.saveFlowerImageOnly = async function() {
-      if (!canManageSuper()) return;
-      const id = document.getElementById("imgEditFlowerId").value;
-      const newUrl = document.getElementById("imgEditUrlInput").value.trim();
-      const target = findFlowerById(id);
-      if (!target) return;
-
-      const btn = document.getElementById("btnSaveFlowerImage");
-      btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ĐANG LƯU...';
-      const nameKey = String(target.name || "").trim().toLowerCase();
-      flowerCatalog = flowerCatalog.map(c => (String(c.id) === String(id) || String(c.name || "").trim().toLowerCase() === nameKey) ? { ...c, image: newUrl } : c);
-      flowers = flowers.map(f => (String(f.id) === String(id) || String(f.name || "").trim().toLowerCase() === nameKey) ? { ...f, image: newUrl } : f);
-      if (nameKey) { if (newUrl) flowerImages[nameKey] = newUrl; else delete flowerImages[nameKey]; }
-
-      saveLocalCache(); renderAllViews();
-      await saveToFirebase("categories", flowerCatalog);
-      await saveToFirebase("flowers", flowers);
-      await saveToFirebase("flower_images", flowerImages);
-
-      btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> LƯU LINK ẢNH';
-      setModalVisible("flowerImageModal", false);
-    };
-
-    // ================= CHIÊU MỘ / SỬA TÊN & VAI VẾ =================
-    window.openRecruitModal = function(editMemberName = "") {
-      if (!canManageMod()) return;
-      const nameInput = document.getElementById("recruitNameInput");
-      const roleSelect = document.getElementById("recruitRoleSelect");
-      const titleEl = document.getElementById("recruitModalTitle");
-      const btnSubmit = document.getElementById("btnRecruitSubmit");
-
-      if (editMemberName) {
-        titleEl.textContent = "✏️ Cập Nhật Vai Vế";
-        document.getElementById("recruitOldName").value = editMemberName;
-        nameInput.value = editMemberName;
-        if (canManageSuper()) nameInput.removeAttribute("readonly");
-        else nameInput.setAttribute("readonly", "true");
-        roleSelect.value = memberRoles[editMemberName] || "Thành Viên";
-        btnSubmit.innerHTML = '<i class="fa-solid fa-user-check"></i> LƯU THAY ĐỔI';
-      } else {
-        titleEl.textContent = "👤 Chiêu Mộ Thành Viên";
-        document.getElementById("recruitOldName").value = "";
-        nameInput.value = "";
-        nameInput.removeAttribute("readonly");
-        roleSelect.value = "Thành Viên";
-        btnSubmit.innerHTML = '<i class="fa-solid fa-user-check"></i> KẾT NẠP';
-      }
-      setModalVisible("recruitModal", true);
-      if (!editMemberName || canManageSuper()) nameInput.focus();
-    };
-
-    window.submitRecruitMember = async function() {
-      if (!canManageMod()) return;
-      const oldName = document.getElementById("recruitOldName").value.trim();
-      const newName = document.getElementById("recruitNameInput").value.trim();
-      const role = document.getElementById("recruitRoleSelect").value;
-      if (!newName) return alert("Vui lòng nhập danh xưng thành viên!");
-
-      const btn = document.getElementById("btnRecruitSubmit");
-      btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ĐANG LƯU...';
-
-      const isRename = Boolean(oldName && canManageSuper() && oldName !== newName);
-      if (isRename) {
-        const oldLower = oldName.toLowerCase();
-        allMembers = allMembers.map(m => m.toLowerCase() === oldLower ? newName : m);
-        if (!allMembers.some(m => m.toLowerCase() === newName.toLowerCase())) allMembers.push(newName);
-        delete memberRoles[oldName];
-        flowers = flowers.map(f => ({ ...f, owners: Array.from(new Set(getOwnersArray(f.owners).map(o => o.toLowerCase() === oldLower ? newName : o))) }));
-        if (selectedMemberName.toLowerCase() === oldLower) selectedMemberName = newName;
-      } else if (!allMembers.some(m => m.toLowerCase() === newName.toLowerCase())) {
-        allMembers.push(newName);
-      }
-
-      memberRoles[newName] = role;
-      normalizeCatalogAndOwned(); saveLocalCache(); renderAllViews(); refreshMemberPopupIfOpen();
-
-      await saveToFirebase("members", allMembers);
-      await saveToFirebase("roles", memberRoles);
-      if (isRename) await saveToFirebase("flowers", flowers);
-
-      btn.disabled = false; setModalVisible("recruitModal", false);
-    };
-
-    // ================= POPUP CHỌN HOA TỪ KHO LOẠI HOA =================
-    const checklistBox = document.getElementById("ownerChecklistBox");
-    const btnToggleAll = document.getElementById("btnToggleSelectAll");
-    const warehousePickerBox = document.getElementById("warehousePickerBox");
-
-    function renderWarehousePicker() {
-      const kw = (document.getElementById("warehouseSearchInput")?.value || "").toLowerCase().trim();
-      const targetLower = warehouseForMemberName.toLowerCase();
-
-      const list = flowerCatalog.filter(catItem => {
-        if (warehouseRarityFilter !== "Tất cả" && catItem.rarity !== warehouseRarityFilter) return false;
-        if (kw && !String(catItem.name || "").toLowerCase().includes(kw)) return false;
-        const ownedEntry = flowers.find(f => String(f.name || "").trim().toLowerCase() === String(catItem.name || "").trim().toLowerCase());
-        const ownersArr = ownedEntry ? getOwnersArray(ownedEntry.owners) : [];
-        return targetLower ? !ownersArr.some(o => o.toLowerCase() === targetLower) : ownersArr.length === 0;
-      });
-
-      if (list.length === 0) {
-        warehousePickerBox.innerHTML = '<div style="color:#64748b;font-size:13px;padding:12px;text-align:center;">Không có hoa phù hợp trong kho Loại Hoa.</div>';
-        return;
-      }
-
-      warehousePickerBox.innerHTML = list.map(f => `
-        <div class="warehouse-option ${String(f.id) === String(selectedWarehouseFlowerId) ? "selected" : ""}" onclick="selectWarehouseFlower('${f.id}')">
-          <div class="warehouse-option-left">${renderFlowerIconHtml(f, "flower-thumb-cat")}<span class="warehouse-option-name">${escapeHtml(f.name)}</span></div>
-          <span class="badge-rarity rarity-${f.rarity}" style="font-size:11px;padding:2px 10px;">${rarityLabelText(f.rarity)}</span>
-        </div>`).join("");
-    }
-
-    window.selectWarehouseFlower = function(id) {
-      const item = flowerCatalog.find(c => String(c.id) === String(id));
-      if (!item) return;
-      selectedWarehouseFlowerId = item.id;
-      document.getElementById("flowerName").value = item.name;
-      document.getElementById("flowerRarity").value = item.rarity || "Tím";
-      document.getElementById("flowerImage").value = getFlowerImageUrl(item);
-
-      const ownedEntry = flowers.find(f => String(f.name || "").trim().toLowerCase() === String(item.name || "").trim().toLowerCase());
-      const currentOwners = ownedEntry ? getOwnersArray(ownedEntry.owners) : [];
-      renderOwnerChecklist(warehouseForMemberName ? Array.from(new Set([...currentOwners, warehouseForMemberName])) : currentOwners);
-      renderWarehousePicker();
-    };
-
-    function renderOwnerChecklist(selectedOwners = []) {
-      const selectedLower = selectedOwners.map(s => s.toLowerCase());
-      checklistBox.innerHTML = getAllMemberNames().map(m => `
-        <label class="owner-check-item">
-          <input type="checkbox" class="owner-checkbox" value="${escapeHtml(m)}" ${selectedLower.includes(m.toLowerCase()) ? "checked" : ""} />
-          <span>${escapeHtml(m)}</span>
-        </label>`).join("");
-      updateSelectAllButtonLabel();
-      checklistBox.querySelectorAll(".owner-checkbox").forEach(cb => cb.addEventListener("change", updateSelectAllButtonLabel));
-    }
-
-    function updateSelectAllButtonLabel() {
-      const boxes = Array.from(checklistBox.querySelectorAll(".owner-checkbox"));
-      btnToggleAll.textContent = (boxes.length > 0 && boxes.every(b => b.checked)) ? "Bỏ chọn hết" : "Chọn tất cả";
-    }
-
-    btnToggleAll.addEventListener("click", () => {
-      const boxes = Array.from(checklistBox.querySelectorAll(".owner-checkbox"));
-      const allChecked = boxes.length > 0 && boxes.every(b => b.checked);
-      boxes.forEach(b => { b.checked = !allChecked; });
-      updateSelectAllButtonLabel();
-    });
-
-    function openPickerModal({ title, forMember = "", defaultOwners = [], hideOwnerSection = false }) {
-      if (!canManageMod()) return;
-      warehouseForMemberName = forMember; selectedWarehouseFlowerId = ""; warehouseRarityFilter = "Tất cả";
-      document.getElementById("modalTitle").textContent = title;
-      document.getElementById("editId").value = "";
-      document.getElementById("warehouseSearchInput").value = "";
-      document.getElementById("flowerName").value = ""; document.getElementById("flowerRarity").value = "Tím"; document.getElementById("flowerImage").value = "";
-      document.querySelectorAll("#warehouseFilterBar .w-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.wfilter === "Tất cả"));
-
-      document.getElementById("editFlowerShowcase").style.display = "none";
-      document.getElementById("flowerWarehouseSection").style.display = "block";
-      document.getElementById("ownerSelectionSection").style.display = hideOwnerSection ? "none" : "block";
-      warehousePickerBox.classList.toggle("tall", hideOwnerSection);
-      checklistBox.classList.remove("expanded");
-
-      renderWarehousePicker(); renderOwnerChecklist(defaultOwners);
-      setModalVisible("flowerModal", true);
-    }
-
-    document.getElementById("btnOpenAdd").addEventListener("click", () => openPickerModal({ title: "🌱 Trồng Hoa Mới" }));
-    window.openAddFlowerForSelectedMember = function() {
-      if (!selectedMemberName) return;
-      openPickerModal({ title: `🌱 Thêm Hoa Cho ${selectedMemberName}`, forMember: selectedMemberName, defaultOwners: [selectedMemberName], hideOwnerSection: true });
-    };
-
-    window.editFlower = function(id) {
-      if (!canManageMod()) return;
-      const item = flowers.find(f => String(f.id) === String(id));
-      if (!item) return;
-
-      warehouseForMemberName = ""; selectedWarehouseFlowerId = "";
-      document.getElementById("modalTitle").textContent = "✏️ Chỉnh Sửa Người Sở Hữu";
-      document.getElementById("editId").value = item.id;
-      document.getElementById("flowerName").value = item.name; document.getElementById("flowerRarity").value = item.rarity; document.getElementById("flowerImage").value = getFlowerImageUrl(item);
-
-      renderShowcaseBox("editFlowerFrame", "editFlowerImgWrap", item);
-      document.getElementById("editFlowerTitle").textContent = item.name;
-
-      document.getElementById("editFlowerShowcase").style.display = "flex";
-      document.getElementById("flowerWarehouseSection").style.display = "none";
-      document.getElementById("ownerSelectionSection").style.display = "block";
-      warehousePickerBox.classList.remove("tall");
-      checklistBox.classList.add("expanded");
-
-      renderOwnerChecklist(getOwnersArray(item.owners));
-      setModalVisible("flowerModal", true);
-    };
-
-    document.getElementById("btnSaveFlower").addEventListener("click", async () => {
-      if (!canManageMod()) return;
-      const name = document.getElementById("flowerName").value.trim();
-      const rarity = document.getElementById("flowerRarity").value;
-      const image = document.getElementById("flowerImage").value.trim();
-      let owners = Array.from(checklistBox.querySelectorAll(".owner-checkbox:checked")).map(cb => cb.value);
-      if (!name) return alert("Vui lòng chọn tên hoa từ kho Loại Hoa!");
-
-      if (warehouseForMemberName && !owners.some(o => o.toLowerCase() === warehouseForMemberName.toLowerCase())) owners.push(warehouseForMemberName);
-
-      const btn = document.getElementById("btnSaveFlower");
-      btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ĐANG LƯU LÊN MÂY...';
-
-      const editId = document.getElementById("editId").value;
-      const nameKey = name.toLowerCase();
-
-      if (editId) {
-        const idx = flowers.findIndex(f => String(f.id) === String(editId));
-        if (idx !== -1) {
-          if (owners.length > 0) flowers[idx] = { ...flowers[idx], id: editId, name, rarity, owners, image };
-          else flowers.splice(idx, 1);
-        }
-      } else {
-        const existingIdx = flowers.findIndex(f => String(f.name || "").trim().toLowerCase() === nameKey);
-        if (existingIdx !== -1) {
-          flowers[existingIdx] = { ...flowers[existingIdx], owners: Array.from(new Set([...getOwnersArray(flowers[existingIdx].owners), ...owners])) };
-        } else if (owners.length > 0) {
-          flowers.push({ id: selectedWarehouseFlowerId ? ("fl_" + selectedWarehouseFlowerId) : ("fl_" + Date.now()), name, rarity, owners, image });
-        }
-      }
-
-      const ok = await commitFlowersChange(true);
-      if (ok) setModalVisible("flowerModal", false);
-      btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> GỬI GẮM LÊN MÂY';
-    });
-
-    window.deleteFlower = async function(id) {
-      if (!canManageSuper()) return;
-      const item = flowers.find(f => String(f.id) === String(id));
-      if (!item) return;
-      if (confirm(`Xóa "${item.name}" khỏi danh sách sở hữu?`)) {
-        flowers = flowers.filter(f => String(f.id) !== String(id));
-        await commitFlowersChange(true);
-      }
-    };
-
-    // ================= SỰ KIỆN LỌC & TÌM KIẾM =================
     document.querySelectorAll(".stat-card").forEach(card => {
       card.addEventListener("click", () => {
         document.querySelectorAll(".stat-card").forEach(c => c.classList.remove("active"));
-        card.classList.add("active"); currentFilter = card.dataset.filter; renderList();
+        card.classList.add("active");
+        currentFilter = card.dataset.filter;
+        renderList();
       });
     });
 
     document.querySelectorAll("#memberModalFilters .modal-filter-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#memberModalFilters .modal-filter-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active"); selectedMemberFilter = btn.dataset.mfilter; renderMemberModalContent();
+        btn.classList.add("active");
+        selectedMemberFilter = btn.dataset.mfilter;
+        renderMemberModalContent();
       });
     });
 
-    document.querySelectorAll("#warehouseFilterBar .w-filter-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#warehouseFilterBar .w-filter-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active"); warehouseRarityFilter = btn.dataset.wfilter;
-        if (selectedWarehouseFlowerId) {
-          const cur = flowerCatalog.find(c => String(c.id) === String(selectedWarehouseFlowerId));
-          if (cur && warehouseRarityFilter !== "Tất cả" && cur.rarity !== warehouseRarityFilter) {
-            selectedWarehouseFlowerId = ""; document.getElementById("flowerName").value = "";
-          }
-        }
-        renderWarehousePicker();
-      });
-    });
+    document.getElementById("searchInput").addEventListener("input", renderList);
+    document.getElementById("memberSearchInput").addEventListener("input", renderMembers);
+    document.getElementById("categorySearchInput").addEventListener("input", renderCategories);
 
-    document.getElementById("searchInput").addEventListener("input", debounce(renderList));
-    document.getElementById("memberSearchInput").addEventListener("input", debounce(renderMembers));
-    document.getElementById("categorySearchInput").addEventListener("input", debounce(renderCategories));
-
-    // Khởi chạy
-    applyAdminUI();
-    const hasCache = hydrateFromCache();
-    loadFromFirebase(hasCache);
-    startRealtimeListener();
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+      if (cached) applySheetPayload(cached);
+    } catch (e) {}
+    loadFromSheet(false);
+    setInterval(() => loadFromSheet(true), 60000);
   </script>
 </body>
 </html>
