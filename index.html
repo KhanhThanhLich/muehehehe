@@ -24,8 +24,10 @@
     body { background-color: var(--bg-main); color: var(--text-main); display: flex; min-height: 100vh; }
     body:not(.is-admin) .admin-only { display: none !important; }
 
+    /* Lớp hiệu ứng hoa bay (ẩn hoàn toàn khi tắt để không tốn GPU điện thoại) */
     .petal-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
-    .petal { position: absolute; top: -30px; font-size: 16px; opacity: 0.78; user-select: none; filter: drop-shadow(0 2px 6px rgba(244, 114, 182, 0.35)); animation: petalFall linear infinite; }
+    .petal-layer.hidden { display: none !important; }
+    .petal { position: absolute; top: -30px; font-size: 16px; opacity: 0.78; user-select: none; will-change: transform; animation: petalFall linear infinite; }
     @keyframes petalFall {
       0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
       12% { opacity: 0.85; }
@@ -47,11 +49,15 @@
     .top-header { background-color: rgba(27, 26, 46, 0.85); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
     .welcome-text { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .welcome-text span { color: var(--green-bright); }
-    .header-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-left: auto; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; }
 
     .pass-hint { background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); color: #a7f3d0; padding: 7px 14px; border-radius: 999px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 7px; }
     .pass-hint strong { color: #fff; background: rgba(16, 185, 129, 0.28); padding: 2px 7px; border-radius: 6px; }
     body.is-admin .pass-hint { display: none; }
+
+    /* Nút bật/tắt hoa bay */
+    .btn-petal-toggle { background: rgba(244, 114, 182, 0.12); border: 1px solid rgba(244, 114, 182, 0.38); color: #f9a8d4; padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; transition: all 0.2s; }
+    .btn-petal-toggle.off { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.14); color: #94a3b8; }
 
     .btn-admin { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18); color: #e2e8f0; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; }
     .btn-admin.unlocked { background: rgba(34, 197, 94, 0.18); border-color: var(--green-bright); color: #fff; }
@@ -154,7 +160,7 @@
     .cat-flower-item { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle); padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #f1f5f9; display: flex; align-items: center; gap: 12px; min-height: 54px; cursor: pointer; min-width: 0; }
     .cat-flower-item:hover { border-color: rgba(52, 211, 153, 0.45); background: rgba(255, 255, 255, 0.07); }
 
-    .modal-overlay { position: fixed; inset: 0; background: rgba(5, 7, 15, 0.78); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(5, 7, 15, 0.84); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
     .modal-overlay.show { display: flex; }
 
     .modal-owner-edit { background: #131826; border: 1.5px dashed rgba(44, 229, 131, 0.5); border-radius: 22px; width: 100%; max-width: 450px; padding: 24px 24px 22px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72); }
@@ -265,6 +271,9 @@
       <div class="welcome-text">👋 Chào mừng đến với <span>Zero Garden</span></div>
       <div class="header-actions">
         <div class="pass-hint"><i class="fa-solid fa-key"></i> Pass sửa: <strong>321444</strong></div>
+        <button type="button" class="btn-petal-toggle" id="btnPetalToggle" onclick="togglePetals()">
+          <i class="fa-solid fa-fan"></i><span id="petalToggleText">Hoa bay: BẬT</span>
+        </button>
         <button class="btn-admin" id="btnAdminAuth" onclick="toggleAdminAuth()">
           <i class="fa-solid fa-lock" id="adminIcon"></i><span id="adminText">Quyền Quản Trị</span>
         </button>
@@ -444,8 +453,11 @@
   <script>
     const FIREBASE_DB_URL = "https://bumpy-e2b9c-default-rtdb.asia-southeast1.firebasedatabase.app/zero_garden";
     const PASS_CODES = ["321444", "bumpyne"];
+    const PETAL_PREF_KEY = "zero_garden_petals_enabled";
 
     let isAdmin = false;
+    let petalsCreated = false;
+    let petalsEnabled = true;
     let flowers = [];
     let flowerCatalog = [];
     let allMembers = [];
@@ -457,26 +469,66 @@
     let selectedMemberFilter = "Tất cả";
     let pickedCatalogFlowerId = "";
 
-    (function initPetals() {
+    function buildPetalsOnce() {
+      if (petalsCreated) return;
       const layer = document.getElementById("petalLayer");
       if (!layer) return;
       const icons = ["🌸", "🌺", "💮", "🌷", "🍃"];
-      for (let i = 0; i < 18; i++) {
+      for (let i = 0; i < 14; i++) {
         const el = document.createElement("span");
         el.className = "petal";
         el.textContent = icons[i % icons.length];
         el.style.left = (Math.random() * 100).toFixed(1) + "vw";
-        el.style.fontSize = (13 + Math.random() * 9).toFixed(0) + "px";
-        el.style.setProperty("--drift", ((Math.random() - 0.5) * 140).toFixed(0) + "px");
-        el.style.animationDuration = (9 + Math.random() * 8).toFixed(1) + "s";
+        el.style.fontSize = (13 + Math.random() * 8).toFixed(0) + "px";
+        el.style.setProperty("--drift", ((Math.random() - 0.5) * 120).toFixed(0) + "px");
+        el.style.animationDuration = (10 + Math.random() * 8).toFixed(1) + "s";
         el.style.animationDelay = (-Math.random() * 14).toFixed(1) + "s";
         layer.appendChild(el);
       }
+      petalsCreated = true;
+    }
+
+    function applyPetalsState() {
+      const layer = document.getElementById("petalLayer");
+      const btn = document.getElementById("btnPetalToggle");
+      const txt = document.getElementById("petalToggleText");
+      if (petalsEnabled) {
+        buildPetalsOnce();
+        layer.classList.remove("hidden");
+        btn.classList.remove("off");
+        txt.textContent = "Hoa bay: BẬT";
+      } else {
+        layer.classList.add("hidden");
+        btn.classList.add("off");
+        txt.textContent = "Hoa bay: TẮT";
+      }
+    }
+
+    window.togglePetals = function() {
+      petalsEnabled = !petalsEnabled;
+      try { localStorage.setItem(PETAL_PREF_KEY, petalsEnabled ? "1" : "0"); } catch (e) {}
+      applyPetalsState();
+    };
+
+    (function initPetalPref() {
+      try {
+        const saved = localStorage.getItem(PETAL_PREF_KEY);
+        if (saved === "1" || saved === "0") {
+          petalsEnabled = saved === "1";
+        } else {
+          // Mặc định TẮT trên điện thoại (màn hình <= 768px) để mượt, BẬT trên máy tính
+          petalsEnabled = window.innerWidth > 768;
+        }
+      } catch (e) {
+        petalsEnabled = window.innerWidth > 768;
+      }
+      applyPetalsState();
     })();
 
     const rarityLabelText = (r) => r === "Vàng" ? "Vàng (Cam)" : r;
     const escapeHtml = (str) => String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     const escapeJsStr = (str) => escapeHtml(str).replace(/'/g, "\\'");
+    const sanitizeKey = (k) => String(k || "").trim().replace(/[.$#\[\]\/]/g, "_");
 
     function isInvalidFlowerTitle(name) {
       const low = String(name || "").replace(/\u00A0/g, " ").normalize("NFC").trim().toLowerCase();
@@ -510,14 +562,27 @@
       return "Thành Viên";
     }
 
+    function getMemberRole(memberName) {
+      return normalizeRoleName(memberRoles[memberName] || memberRoles[sanitizeKey(memberName)] || "Thành Viên");
+    }
+
     function renderRoleBadgeHtml(memberName) {
-      const role = normalizeRoleName(memberRoles[memberName] || "Thành Viên");
+      const role = getMemberRole(memberName);
       let cls = "role-badge role-thanhvien";
       if (role === "Hội Trưởng") cls = "role-badge role-hoitruong";
       else if (role === "Hội Phó") cls = "role-badge role-pho";
       else if (role === "Quản Lý") cls = "role-badge role-quanly";
       else if (role === "Tinh Anh") cls = "role-badge role-tinhanh";
       return `<span class="${cls}">${escapeHtml(role)}</span>`;
+    }
+
+    function buildSafeRolesPayload() {
+      const out = {};
+      Object.entries(memberRoles || {}).forEach(([k, v]) => {
+        const sk = sanitizeKey(k);
+        if (sk) out[sk] = normalizeRoleName(v);
+      });
+      return out;
     }
 
     window.setModalVisible = function(id, show) {
@@ -950,10 +1015,10 @@
       if (!allMembers.some(m => m.toLowerCase() === clean.toLowerCase())) {
         allMembers.push(clean);
       }
-      memberRoles[clean] = memberRoles[clean] || "Thành Viên";
+      memberRoles[sanitizeKey(clean)] = memberRoles[sanitizeKey(clean)] || "Thành Viên";
       renderMembers();
       await saveFirebaseNode("members", allMembers);
-      await saveFirebaseNode("roles", memberRoles);
+      await saveFirebaseNode("roles", buildSafeRolesPayload());
     };
 
     window.openMemberModal = function(name) {
@@ -961,7 +1026,7 @@
       selectedMemberFilter = "Tất cả";
       document.querySelectorAll("#memberModalFilters .modal-filter-btn").forEach(b => b.classList.toggle("active", b.dataset.mfilter === "Tất cả"));
       document.getElementById("editMemberNameInput").value = name;
-      document.getElementById("editMemberRoleSelect").value = normalizeRoleName(memberRoles[name] || "Thành Viên");
+      document.getElementById("editMemberRoleSelect").value = getMemberRole(name);
       document.getElementById("popupWarehouseSearch").value = "";
       document.getElementById("popupWarehousePicker").classList.remove("open");
       renderMemberModalContent();
@@ -1059,18 +1124,19 @@
         allMembers = allMembers.map(m => m === oldName ? newName : m);
         if (!allMembers.includes(newName)) allMembers.push(newName);
         delete memberRoles[oldName];
+        delete memberRoles[sanitizeKey(oldName)];
         flowers = flowers.map(f => ({
           ...f,
           owners: Array.from(new Set((f.owners || []).map(o => o === oldName ? newName : o)))
         }));
         selectedMemberName = newName;
       }
-      memberRoles[selectedMemberName] = newRole;
+      memberRoles[sanitizeKey(selectedMemberName)] = newRole;
 
       renderAll();
       renderMemberModalContent();
       await saveFirebaseNode("members", allMembers);
-      await saveFirebaseNode("roles", memberRoles);
+      await saveFirebaseNode("roles", buildSafeRolesPayload());
       if (renamed) await saveFirebaseNode("flowers", getCleanOwnedFlowers());
     };
 
