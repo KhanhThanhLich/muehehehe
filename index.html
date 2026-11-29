@@ -98,7 +98,6 @@
     .search-box input { width: 100%; background: rgba(15, 16, 28, 0.8); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px; padding: 10px 16px 10px 40px; color: #fff; font-size: 13.5px; outline: none; }
     .search-box input:focus { border-color: var(--green-bright); }
 
-    /* Ô "Thêm hoa mới cho hội" đặt ở khung viền đỏ bên phải thanh công cụ (ảnh 3) */
     .add-guild-flower-box {
       padding: 4px;
       border-radius: 999px;
@@ -200,7 +199,6 @@
     .modal-overlay { position: fixed; inset: 0; background: rgba(5, 7, 15, 0.78); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
     .modal-overlay.show { display: flex; }
 
-    /* Popup chỉnh sửa người sở hữu & thêm hoa mới cho hội (giống ảnh 2) */
     .modal-owner-edit {
       background: #131826;
       border: 1.5px dashed rgba(44, 229, 131, 0.5);
@@ -404,7 +402,6 @@
     </section>
   </main>
 
-  <!-- Popup chỉnh sửa người sở hữu / thêm hoa mới cho hội (giống ảnh 2) -->
   <div class="modal-overlay" id="flowerOwnerModal">
     <div class="modal-owner-edit">
       <div class="edit-modal-top">
@@ -440,7 +437,6 @@
     </div>
   </div>
 
-  <!-- Popup chi tiết hoa khi bấm từ tab Loại Hoa -->
   <div class="modal-overlay" id="flowerDetailModal">
     <div class="modal-flower-view">
       <div class="edit-modal-top">
@@ -452,7 +448,6 @@
     </div>
   </div>
 
-  <!-- Popup xem danh sách hoa của 1 thành viên -->
   <div class="modal-overlay" id="memberFlowersModal">
     <div class="modal-wide">
       <div class="modal-header">
@@ -477,7 +472,7 @@
 
   <script>
     const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzlw3lwgKuiFjVgGtcci5gb3y4FGYB3mhuQiUV4ZuT3jhYst4mOBnPVJH3Bv_p1o4bLrg/exec";
-    const CACHE_KEY = "zero_garden_sheet_flowers_v1";
+    const CACHE_KEY = "zero_garden_sheet_flowers_persist_v1";
 
     let flowers = [];
     let flowerCatalog = [];
@@ -568,6 +563,23 @@
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify({ flowerCatalog, flowers, allMembers, memberStatsFromSheet, memberRoles, newsData }));
       } catch (e) {}
+    }
+
+    async function pushFlowersToSheet() {
+      try {
+        setStatus("syncing", "Đang lưu Sheet...");
+        await fetch(SHEET_API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ flowers: getCleanOwnedFlowers() })
+        });
+        setStatus("online", "Đã lưu Sheet");
+        setTimeout(() => setStatus("online", "Google Sheet"), 1500);
+      } catch (err) {
+        console.error(err);
+        setStatus("error", "Lỗi lưu Sheet");
+      }
     }
 
     function getFlowerImg(item) {
@@ -823,6 +835,7 @@
       renderList();
       renderMembers();
       setModalVisible("flowerOwnerModal", false);
+      pushFlowersToSheet();
     };
 
     function getMemberMap() {
@@ -969,13 +982,17 @@
         image: String(c.image || "").trim()
       })).filter(c => c.name && !isInvalidFlowerTitle(c.name));
 
-      flowers = (Array.isArray(data.flowers) ? data.flowers : []).map((f, i) => ({
+      const sheetFlowers = (Array.isArray(data.flowers) ? data.flowers : []).map((f, i) => ({
         id: f.id || ("fl_" + i),
         name: String(f.name || "").trim(),
         rarity: normalizeRarity(f.rarity),
         owners: Array.isArray(f.owners) ? f.owners.filter(isValidMemberName) : [],
         image: String(f.image || "").trim()
-      })).filter(f => f.name && !isInvalidFlowerTitle(f.name));
+      })).filter(f => f.name && !isInvalidFlowerTitle(f.name) && f.owners.length > 0);
+
+      if (sheetFlowers.length > 0) {
+        flowers = sheetFlowers;
+      }
 
       allMembers = Array.from(new Set((Array.isArray(data.members) ? data.members : []).filter(isValidMemberName)));
       memberStatsFromSheet = (data.memberStats && typeof data.memberStats === "object") ? data.memberStats : {};
@@ -1038,7 +1055,6 @@
       if (cached) applySheetPayload(cached);
     } catch (e) {}
     loadFromSheet(false);
-    setInterval(() => loadFromSheet(true), 60000);
   </script>
 </body>
 </html>
