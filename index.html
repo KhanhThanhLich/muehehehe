@@ -24,7 +24,6 @@
     body { background-color: var(--bg-main); color: var(--text-main); display: flex; min-height: 100vh; }
     body:not(.is-admin) .admin-only { display: none !important; }
 
-    /* Lớp hiệu ứng hoa bay (ẩn hoàn toàn khi tắt để không tốn GPU điện thoại) */
     .petal-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
     .petal-layer.hidden { display: none !important; }
     .petal { position: absolute; top: -30px; font-size: 16px; opacity: 0.78; user-select: none; will-change: transform; animation: petalFall linear infinite; }
@@ -55,7 +54,6 @@
     .pass-hint strong { color: #fff; background: rgba(16, 185, 129, 0.28); padding: 2px 7px; border-radius: 6px; }
     body.is-admin .pass-hint { display: none; }
 
-    /* Nút bật/tắt hoa bay */
     .btn-petal-toggle { background: rgba(244, 114, 182, 0.12); border: 1px solid rgba(244, 114, 182, 0.38); color: #f9a8d4; padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; transition: all 0.2s; }
     .btn-petal-toggle.off { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.14); color: #94a3b8; }
 
@@ -270,7 +268,7 @@
     <header class="top-header">
       <div class="welcome-text">👋 Chào mừng đến với <span>Zero Garden</span></div>
       <div class="header-actions">
-        <div class="pass-hint"><i class="fa-solid fa-key"></i> Nhập pass sửa vào ô quyền quản trị: <strong>321444</strong></div>
+        <div class="pass-hint"><i class="fa-solid fa-key"></i> Pass sửa: <strong>321444</strong></div>
         <button type="button" class="btn-petal-toggle" id="btnPetalToggle" onclick="togglePetals()">
           <i class="fa-solid fa-fan"></i><span id="petalToggleText">Hoa bay: BẬT</span>
         </button>
@@ -516,7 +514,6 @@
         if (saved === "1" || saved === "0") {
           petalsEnabled = saved === "1";
         } else {
-          // Mặc định TẮT trên điện thoại (màn hình <= 768px) để mượt, BẬT trên máy tính
           petalsEnabled = window.innerWidth > 768;
         }
       } catch (e) {
@@ -526,6 +523,12 @@
     })();
 
     const rarityLabelText = (r) => r === "Vàng" ? "Vàng (Cam)" : r;
+    const rarityRankOrder = (r) => {
+      const norm = normalizeRarity(r);
+      if (norm === "Đỏ") return 0;
+      if (norm === "Vàng") return 1;
+      return 2;
+    };
     const escapeHtml = (str) => String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     const escapeJsStr = (str) => escapeHtml(str).replace(/'/g, "\\'");
     const sanitizeKey = (k) => String(k || "").trim().replace(/[.$#\[\]\/]/g, "_");
@@ -814,10 +817,12 @@
       document.getElementById("count-yellow").textContent = owned.filter(f => f.rarity === "Vàng").length;
       document.getElementById("count-purple").textContent = owned.filter(f => f.rarity === "Tím").length;
 
-      const list = owned.filter(item =>
-        (currentFilter === "Tất cả" || item.rarity === currentFilter) &&
-        (!kw || String(item.name || "").toLowerCase().includes(kw) || item.owners.some(o => o.toLowerCase().includes(kw)))
-      );
+      const list = owned
+        .filter(item =>
+          (currentFilter === "Tất cả" || item.rarity === currentFilter) &&
+          (!kw || String(item.name || "").toLowerCase().includes(kw) || item.owners.some(o => o.toLowerCase().includes(kw)))
+        )
+        .sort((a, b) => rarityRankOrder(a.rarity) - rarityRankOrder(b.rarity));
 
       if (list.length === 0) {
         box.innerHTML = '<div class="empty-state">Chưa có dữ liệu hoa sở hữu.</div>';
@@ -1142,7 +1147,9 @@
 
     function renderMemberModalContent() {
       const list = getMemberMap()[selectedMemberName] || [];
-      const filtered = selectedMemberFilter === "Tất cả" ? list : list.filter(f => f.rarity === selectedMemberFilter);
+      const filtered = (selectedMemberFilter === "Tất cả" ? list : list.filter(f => f.rarity === selectedMemberFilter))
+        .slice()
+        .sort((a, b) => rarityRankOrder(a.rarity) - rarityRankOrder(b.rarity));
       const red = list.filter(f => f.rarity === "Đỏ").length;
       const yellow = list.filter(f => f.rarity === "Vàng").length;
       const purple = list.filter(f => f.rarity === "Tím").length;
